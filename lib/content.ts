@@ -231,6 +231,7 @@ export type Project = {
   image: string | null;
   /** Live site or case URL, opened in a new tab. Optional. */
   url?: string;
+  localizedUrl?: Partial<Record<Locale, string>>;
   year?: string;
   /** Sub-group inside the category (WebsiteGroup.slug on /projects/websites). */
   group?: string;
@@ -302,6 +303,7 @@ export type WebsiteGroup = { slug: string; label: L };
 export const websiteGroups: WebsiteGroup[] = withGermanContentFallback<WebsiteGroup[]>([
   { slug: "hospitality", label: { it: "Hospitality", en: "Hospitality" } },
   { slug: "legal", label: { it: "Studi legali & professionali", en: "Legal & professional firms", de: "Kanzleien & Beratung", fr: "Cabinets juridiques & conseil" } },
+  { slug: "real-estate", label: { it: "Immobiliare", en: "Real estate", de: "Immobilien", fr: "Immobilier" } },
   { slug: "food", label: { it: "Food & wine", en: "Food & wine" } },
   { slug: "culture", label: { it: "Cultura & istituzioni", en: "Culture & institutions" } },
   { slug: "brand", label: { it: "Brand & e-commerce", en: "Brand & e-commerce" } },
@@ -343,6 +345,31 @@ export const projects: Project[] = withGermanContentFallback<Project[]>([
     description: {
       it: "Demo per uno studio legale indipendente a Milano: tipografia editoriale, palette travertino, manifesto che si accende allo scroll, aree di attività e richiesta di contatto riservata.",
       en: "Demo for an independent law firm in Milan: editorial typography, a travertine palette, a manifesto that lights up on scroll, practice areas and a confidential contact request.",
+    },
+    author: AUTHORS.michel,
+  },
+  {
+    slug: "studio-soglia",
+    category: "websites",
+    group: "real-estate",
+    title: { it: "Studio Soglia", en: "Studio Soglia", de: "Studio Soglia", fr: "Studio Soglia" },
+    client: "Studio Soglia",
+    place: { it: "Progetto demo", en: "Demo project", de: "Demo-Projekt", fr: "Projet démo" },
+    image: "/images/projects/works/studio-soglia.webp",
+    gallery: [
+      { src: "/images/projects/works/studio-soglia.webp", kind: "desktop" },
+      { src: "/images/projects/shots/studio-soglia/catalogo.webp", kind: "desktop" },
+      { src: "/images/projects/shots/studio-soglia/scheda.webp", kind: "desktop" },
+    ],
+    url: "https://studio-soglia-mu.vercel.app/",
+    localizedUrl: { en: "https://studio-soglia-mu.vercel.app/en" },
+    year: "2026",
+    tech: ["Next.js", "GSAP", "Lenis"],
+    description: {
+      it: "Demo per un’agenzia immobiliare di pregio. Una hero cinematografica introduce una collezione di dieci residenze, con filtri, schede fotografiche, planimetrie interattive e un percorso guidato per chi compra, affitta o vende.",
+      en: "A demo for a luxury real estate agency. A cinematic opening leads into a collection of ten residences with filters, photo galleries, interactive floor plans and a guided enquiry for buyers, renters and sellers.",
+      de: "Demo für eine Agentur für hochwertige Immobilien. Auf den filmischen Einstieg folgt eine Auswahl von zehn Residenzen mit Filtern, Fotogalerien, interaktiven Grundrissen und einem geführten Anfrageprozess.",
+      fr: "Démo pour une agence immobilière de prestige. Une ouverture cinématographique mène à dix résidences avec filtres, galeries photo, plans interactifs et un parcours guidé pour acheter, louer ou vendre.",
     },
     author: AUTHORS.michel,
   },

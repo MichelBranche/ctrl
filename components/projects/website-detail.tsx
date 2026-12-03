@@ -82,7 +82,7 @@ export function WebsiteDetail({ slug, lang }: { slug: string; lang: Locale }) {
                 </ul>
               ) : null}
             </div>
-            <CtaLink href={p.url as string} external className="wd-live" data-p-fade>
+            <CtaLink href={(p.localizedUrl?.[lang] ?? p.url) as string} external className="wd-live" data-p-fade>
               {s.live}
             </CtaLink>
           </div>
