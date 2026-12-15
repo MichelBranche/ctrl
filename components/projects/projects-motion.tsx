@@ -18,17 +18,19 @@ export function ProjectsMotion() {
 
     mm.add("(prefers-reduced-motion: no-preference)", () => {
       const intro = gsap.timeline({ delay: 0.15, paused: true });
-      playWhenReady(intro);
       const title = root.querySelector<HTMLElement>("[data-p-split]");
       if (title) {
         const split = SplitText.create(title, { type: "words,chars", mask: "words" });
         intro.from(split.chars, { yPercent: 115, duration: 1.1, ease: "power4.out", stagger: 0.04 }, 0.1);
       }
       intro.from(q("[data-p-fade]"), { y: 22, autoAlpha: 0, duration: 0.9, ease: "power3.out", stagger: 0.12 }, 0);
+      // Tweens must exist before play. Client navigations mount this after the cover is already gone.
+      playWhenReady(intro);
       const img = root.querySelector("[data-p-hero-img]");
       if (img) {
         intro.fromTo(img, { scale: 1.08 }, { scale: 1, duration: 2.2, ease: "power2.out" }, 0);
-        gsap.to(img, { yPercent: 8, ease: "none", scrollTrigger: { trigger: ".p-hero", start: "top top", end: "bottom top", scrub: true } });
+        const hero = img.closest("[data-p-hero], .p-hero");
+        gsap.to(img, { yPercent: 8, ease: "none", scrollTrigger: { trigger: hero ?? img, start: "top top", end: "bottom top", scrub: true } });
       }
 
       q("[data-p-fade-scroll]").forEach((el) =>

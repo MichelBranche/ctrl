@@ -1,20 +1,14 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
-import { CtaLink } from "@/components/cta-link";
-import { PArrow } from "@/components/projects/arrow";
-import { ProjectsCta } from "@/components/projects/cta";
+import { caseCopy } from "@/components/projects/case-copy";
+import { CaseLive, ProjectCase } from "@/components/projects/project-case";
 import { LeVeleFilm } from "@/components/projects/le-vele-film";
-import { projectsCopy } from "@/components/projects/projects-copy";
-import { ProjectsMotion } from "@/components/projects/projects-motion";
 import { JsonLd } from "@/components/seo/json-ld";
-import { LE_VELE, LE_VELE_MEDIA, websiteGroups, websitesInOrder } from "@/lib/content";
+import { LE_VELE, LE_VELE_MEDIA, getProjectCategory, websiteGroups, websitesInOrder } from "@/lib/content";
 import { localize, withGermanFallback, type Locale } from "@/lib/i18n";
 import { breadcrumbNode, faqNode, publicMeta, ORG_ID, SITE_URL } from "@/lib/seo";
-import "./projects.css";
 import "./websites.css";
-import "@/components/ds/legacy-frame.css";
 
 const money = {
   it: new Intl.NumberFormat("it-IT", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(LE_VELE.revenueEur),
@@ -87,20 +81,22 @@ export function leVeleMetadata(lang: Locale): Metadata {
   return publicMeta(lang, { title: c.metaTitle, description: c.metaDescription, itPath: LE_VELE.path, images: [LE_VELE_MEDIA.desktop.posterJpg] });
 }
 
+const localeTag: Record<Locale, string> = { it: "it-IT", en: "en-US", de: "de-DE", fr: "fr-FR" };
+
 export function LeVeleView({ lang }: { lang: Locale }) {
   const c = copy[lang];
-  const sites = projectsCopy[lang];
-  const s = sites.sites;
+  const ui = caseCopy(lang);
   const group = websiteGroups.find((item) => item.slug === "hospitality")?.label[lang] ?? "Hospitality";
+  const category = getProjectCategory("websites")?.label[lang] ?? ui.projects;
   const list = websitesInOrder();
   const index = Math.max(0, list.findIndex((item) => item.slug === LE_VELE.slug));
-  const prev = list[(index - 1 + list.length) % list.length];
+  const project = list[index];
   const next = list[(index + 1) % list.length];
-  const href = (slug: string) => localize(`/projects/websites/${slug}`, lang);
+  const nextGroup = websiteGroups.find((item) => item.slug === next.group)?.label[lang] ?? "";
   const crumbs = [
-    { name: lang === "it" ? "Home" : "Home", path: "/" },
-    { name: sites.metaTitle, path: "/projects" },
-    { name: s.back, path: "/projects/websites" },
+    { name: ui.home, path: "/" },
+    { name: ui.projects, path: "/projects" },
+    { name: category, path: "/projects/websites" },
     { name: "Residence Le Vele", path: LE_VELE.path },
   ];
   const article = {
@@ -112,81 +108,56 @@ export function LeVeleView({ lang }: { lang: Locale }) {
     author: { "@id": ORG_ID },
     publisher: { "@id": ORG_ID },
     about: "Residence Le Vele",
-    inLanguage: lang === "it" ? "it-IT" : "en-US",
+    inLanguage: localeTag[lang],
   };
 
   return (
     <>
       <JsonLd data={[breadcrumbNode(lang, crumbs), article, faqNode([...c.faqs])]} />
       <SiteHeader />
-      <main className="p-root pf" data-motion-root>
-        <section className="wd-hero">
-          <div className="wd-crumbs">
-            <Link href={localize("/projects/websites", lang)} className="p-back p-mono" data-p-fade>
-              <PArrow className="p-arrow p-arrow-back" />
-              {s.back}
-            </Link>
-          </div>
-          <p className="p-tag p-mono" data-p-fade>{group}</p>
-          <h1 className="wd-title" data-p-split>Residence Le Vele</h1>
-          <dl className="wd-facts p-mono" data-p-fade>
-            <div><dt>{s.facts.category}</dt><dd>{group}</dd></div>
-            {c.facts.map((fact) => (
-              <div key={fact.label}><dt>{fact.label}</dt><dd>{fact.value}</dd></div>
-            ))}
-          </dl>
-          <div className="wd-body">
-            <p className="wd-lead" data-p-fade>{c.lead}</p>
-            <CtaLink href={LE_VELE.url} external className="wd-live" data-p-fade>
-              {s.live}
-            </CtaLink>
-          </div>
-        </section>
-
-        <section className="lv-reel" aria-label={c.film}>
-          <figure className="lv-figure">
-            <div className="lv-frame">
-              <LeVeleFilm labelDesktop={c.filmDesktop} labelMobile={c.filmMobile} playLabel={c.play} />
+      <ProjectCase
+        lang={lang}
+        index={index + 1}
+        total={list.length}
+        crumbs={[
+          { href: localize("/", lang), label: ui.home },
+          { href: localize("/projects", lang), label: ui.projects },
+          { href: localize("/projects/websites", lang), label: category },
+        ]}
+        title="Residence Le Vele"
+        subtitle={project?.place?.[lang]}
+        heroImage={{ src: LE_VELE_MEDIA.desktop.poster, alt: c.filmDesktop }}
+        lead={c.lead}
+        body={c.story.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+        meta={[
+          { label: ui.client, value: LE_VELE.client },
+          { label: ui.industry, value: group },
+          ...c.facts.map((fact) => ({ label: fact.label, value: fact.value, long: true })),
+        ]}
+        actions={<CaseLive href={LE_VELE.url} label={ui.live} newTab={ui.newTab} />}
+        galleryLabel={c.film}
+        main={{ node: <LeVeleFilm variant="fill" fixedCut={LE_VELE_MEDIA.desktop} labelDesktop={c.filmDesktop} labelMobile={c.filmMobile} playLabel={c.play} /> }}
+        mobile={{ node: <LeVeleFilm variant="fill" fixedCut={LE_VELE_MEDIA.mobile} labelDesktop={c.filmDesktop} labelMobile={c.filmMobile} playLabel={c.play} /> }}
+        aside={(
+          <div className="pc-card pc-card-light pc-pad-lg">
+            <h2 className="pc-aside-title" id="lv-faq-title">{c.faqTitle}</h2>
+            <div className="pc-faq">
+              {c.faqs.map((item) => (
+                <details key={item.q}>
+                  <summary>{item.q}</summary>
+                  <p>{item.a}</p>
+                </details>
+              ))}
             </div>
-            <figcaption className="lv-cap p-mono">{c.film}</figcaption>
-          </figure>
-        </section>
-
-        <section className="lv-story" aria-labelledby="lv-story-title">
-          <h2 className="lv-story-title" id="lv-story-title">{c.storyTitle}</h2>
-          <div>
-            {c.story.map((paragraph) => (
-              <p key={paragraph}>{paragraph}</p>
-            ))}
           </div>
-        </section>
-
-        <section className="lv-faq" aria-labelledby="lv-faq-title">
-          <h2 className="lv-story-title" id="lv-faq-title">{c.faqTitle}</h2>
-          <div className="lv-faq-list">
-            {c.faqs.map((item) => (
-              <details key={item.q}>
-                <summary>{item.q}</summary>
-                <p>{item.a}</p>
-              </details>
-            ))}
-          </div>
-        </section>
-
-        <nav className="wd-nav" aria-label={s.back}>
-          <Link href={href(prev.slug)}>
-            <span className="wd-nav-k p-mono"><PArrow className="p-arrow p-arrow-back" />{s.prev}</span>
-            <span className="wd-nav-t">{prev.title[lang]}</span>
-          </Link>
-          <Link href={href(next.slug)}>
-            <span className="wd-nav-k p-mono">{s.next}<PArrow className="p-arrow" /></span>
-            <span className="wd-nav-t">{next.title[lang]}</span>
-          </Link>
-        </nav>
-
-        <ProjectsCta copy={sites} href={localize("/contact", lang)} />
-        <ProjectsMotion />
-      </main>
+        )}
+        next={{
+          href: localize(`/projects/websites/${next.slug}`, lang),
+          title: next.title[lang],
+          category: nextGroup,
+          image: typeof next.image === "string" ? next.image : undefined,
+        }}
+      />
       <SiteFooter />
     </>
   );
