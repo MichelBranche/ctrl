@@ -10,9 +10,16 @@ export type CaseCopy = {
   next: string;
   explore: string;
   client: string;
+  services: string;
   industry: string;
   year: string;
   location: string;
+  palette: string;
+  type: string;
+  ui: string;
+  responsive: string;
+  responsiveText: string;
+  nav: string;
   stack: string;
   author: string;
   live: string;
@@ -36,7 +43,14 @@ const copy: Record<Locale, CaseCopy> = {
     next: "Progetto successivo",
     explore: "Esplora il progetto",
     client: "Cliente",
+    services: "Servizi",
     industry: "Settore",
+    palette: "Palette",
+    type: "Tipografia",
+    ui: "Componenti UI",
+    responsive: "Responsive",
+    responsiveText: "La stessa struttura, dal desktop al telefono.",
+    nav: "Navigazione",
     year: "Anno",
     location: "Luogo",
     stack: "Stack",
@@ -60,7 +74,14 @@ const copy: Record<Locale, CaseCopy> = {
     next: "Next project",
     explore: "Explore the project",
     client: "Client",
+    services: "Services",
     industry: "Industry",
+    palette: "Palette",
+    type: "Typography",
+    ui: "UI components",
+    responsive: "Responsive",
+    responsiveText: "The same structure, from desktop to phone.",
+    nav: "Navigation",
     year: "Year",
     location: "Location",
     stack: "Stack",
@@ -84,7 +105,14 @@ const copy: Record<Locale, CaseCopy> = {
     next: "Nächstes Projekt",
     explore: "Projekt ansehen",
     client: "Kunde",
+    services: "Leistungen",
     industry: "Branche",
+    palette: "Palette",
+    type: "Typografie",
+    ui: "UI-Komponenten",
+    responsive: "Responsiv",
+    responsiveText: "Dieselbe Struktur, vom Desktop bis zum Telefon.",
+    nav: "Navigation",
     year: "Jahr",
     location: "Ort",
     stack: "Stack",
@@ -108,7 +136,14 @@ const copy: Record<Locale, CaseCopy> = {
     next: "Projet suivant",
     explore: "Explorer le projet",
     client: "Client",
+    services: "Services",
     industry: "Secteur",
+    palette: "Palette",
+    type: "Typographie",
+    ui: "Composants UI",
+    responsive: "Responsive",
+    responsiveText: "La même structure, du bureau au téléphone.",
+    nav: "Navigation",
     year: "Année",
     location: "Lieu",
     stack: "Technologies",
@@ -127,23 +162,6 @@ const copy: Record<Locale, CaseCopy> = {
 
 export function caseCopy(lang: Locale) {
   return copy[lang];
-}
-
-/** Names already used in the shot filenames. Unknown files stay without a caption. */
-const SHOT_CAPTIONS: Record<string, Record<Locale, string>> = {
-  "mockup-hero": { it: "Homepage", en: "Homepage", de: "Startseite", fr: "Accueil" },
-  "mockup-sections": { it: "Pagine interne", en: "Inner pages", de: "Innenseiten", fr: "Pages internes" },
-  catalogo: { it: "Catalogo", en: "Catalogue", de: "Katalog", fr: "Catalogue" },
-  scheda: { it: "Scheda", en: "Detail", de: "Detail", fr: "Fiche" },
-  builder: { it: "Burger builder", en: "Burger builder", de: "Burger-Builder", fr: "Burger builder" },
-  drop: { it: "Drop", en: "Drop", de: "Drop", fr: "Drop" },
-  map: { it: "Mappa", en: "Map", de: "Karte", fr: "Carte" },
-  menu: { it: "Menu", en: "Menu", de: "Menü", fr: "Menu" },
-};
-
-export function shotCaption(src: string, lang: Locale) {
-  const key = src.split("/").pop()?.replace(/\.(webp|jpe?g|png|avif)$/i, "") ?? "";
-  return SHOT_CAPTIONS[key]?.[lang];
 }
 
 export const sbranoVideo: Record<Locale, { title: string; label: string }> = {

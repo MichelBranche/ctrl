@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { caseCopy } from "@/components/projects/case-copy";
+import { caseShot, caseText } from "@/components/projects/case-design";
 import { CaseLive, ProjectCase } from "@/components/projects/project-case";
 import { LeVeleFilm } from "@/components/projects/le-vele-film";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -93,6 +94,7 @@ export function LeVeleView({ lang }: { lang: Locale }) {
   const project = list[index];
   const next = list[(index + 1) % list.length];
   const nextGroup = websiteGroups.find((item) => item.slug === next.group)?.label[lang] ?? "";
+  const nextDesign = caseText(next.slug, lang);
   const crumbs = [
     { name: ui.home, path: "/" },
     { name: ui.projects, path: "/projects" },
@@ -154,8 +156,10 @@ export function LeVeleView({ lang }: { lang: Locale }) {
         next={{
           href: localize(`/projects/websites/${next.slug}`, lang),
           title: next.title[lang],
-          category: nextGroup,
-          image: typeof next.image === "string" ? next.image : undefined,
+          category: nextDesign?.subtitle || nextGroup,
+          image: nextDesign ? caseShot(next.slug, "main") : (typeof next.image === "string" ? next.image : undefined),
+          index: ((index + 1) % list.length) + 1,
+          total: list.length,
         }}
       />
       <SiteFooter />

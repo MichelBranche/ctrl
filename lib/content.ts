@@ -287,15 +287,15 @@ export const AUTHORS = {
 } satisfies Record<string, ProjectAuthor>;
 
 /**
- * Gallery: mockups and stills from michelbranche.it (portfolio, saved in public/), Playwright captures of the
- * live site only for the phone view the portfolio lacks (mobile.webp), then the portfolio cover.
+ * Detail-page stills captured from the live demo: a laptop frame, two inner views, the portfolio cover, and a phone frame.
  */
-const shots = (slug: string, views: string[]): Project["gallery"] => [
-  ...views.map((v) => ({ src: `/images/projects/shots/${slug}/${v}.webp`, kind: "desktop" as const })),
+const shots = (slug: string): Project["gallery"] => [
+  { src: `/images/projects/shots/${slug}/main.webp`, kind: "desktop" },
+  { src: `/images/projects/shots/${slug}/page-a.webp`, kind: "desktop" },
+  { src: `/images/projects/shots/${slug}/page-b.webp`, kind: "desktop" },
   { src: `/images/projects/works/${slug}.webp`, kind: "cover" },
-  { src: `/images/projects/shots/${slug}/mobile.webp`, kind: "mobile" },
+  { src: `/images/projects/shots/${slug}/phone.webp`, kind: "mobile" },
 ];
-const MOCKUPS = ["mockup-hero", "mockup-sections"];
 
 export type WebsiteGroup = { slug: string; label: L };
 
@@ -334,7 +334,7 @@ export const projects: Project[] = withGermanContentFallback<Project[]>([
   {
     slug: "valli-associati",
     category: "websites",
-    gallery: shots("valli-associati", MOCKUPS),
+    gallery: shots("valli-associati"),
     group: "legal",
     title: { it: "Valli & Associati", en: "Valli & Associati" },
     client: "Milano",
@@ -356,11 +356,7 @@ export const projects: Project[] = withGermanContentFallback<Project[]>([
     client: "Studio Soglia",
     place: { it: "Progetto demo", en: "Demo project", de: "Demo-Projekt", fr: "Projet démo" },
     image: "/images/projects/works/studio-soglia.webp",
-    gallery: [
-      { src: "/images/projects/works/studio-soglia.webp", kind: "desktop" },
-      { src: "/images/projects/shots/studio-soglia/catalogo.webp", kind: "desktop" },
-      { src: "/images/projects/shots/studio-soglia/scheda.webp", kind: "desktop" },
-    ],
+    gallery: shots("studio-soglia"),
     url: "https://studio-soglia-mu.vercel.app/",
     localizedUrl: { en: "https://studio-soglia-mu.vercel.app/en" },
     year: "2026",
@@ -376,7 +372,7 @@ export const projects: Project[] = withGermanContentFallback<Project[]>([
   {
     slug: "villa-matilde",
     category: "websites",
-    gallery: shots("villa-matilde", MOCKUPS),
+    gallery: shots("villa-matilde"),
     group: "hospitality",
     title: { it: "Sina Villa Matilde", en: "Sina Villa Matilde" },
     client: "Canavese",
@@ -393,7 +389,7 @@ export const projects: Project[] = withGermanContentFallback<Project[]>([
   {
     slug: "sbrano",
     category: "websites",
-    gallery: shots("sbrano", ["mockup-hero", "builder", "drop", "map", "menu"]),
+    gallery: shots("sbrano"),
     group: "food",
     title: { it: "Sbrano", en: "Sbrano" },
     client: "Torino",
@@ -410,7 +406,7 @@ export const projects: Project[] = withGermanContentFallback<Project[]>([
   {
     slug: "orma",
     category: "websites",
-    gallery: shots("orma", MOCKUPS),
+    gallery: shots("orma"),
     group: "food",
     title: { it: "Orma", en: "Orma" },
     client: "Valle d'Aosta",
@@ -427,7 +423,7 @@ export const projects: Project[] = withGermanContentFallback<Project[]>([
   {
     slug: "maison-altura",
     category: "websites",
-    gallery: shots("maison-altura", MOCKUPS),
+    gallery: shots("maison-altura"),
     group: "food",
     title: { it: "Maison Altura", en: "Maison Altura" },
     client: "Cantina alpina",
@@ -444,7 +440,7 @@ export const projects: Project[] = withGermanContentFallback<Project[]>([
   {
     slug: "caffe-nazionale",
     category: "websites",
-    gallery: shots("caffe-nazionale", MOCKUPS),
+    gallery: shots("caffe-nazionale"),
     group: "food",
     title: { it: "Caffè Nazionale", en: "Caffè Nazionale" },
     client: "Paolo Griffa",
@@ -461,7 +457,7 @@ export const projects: Project[] = withGermanContentFallback<Project[]>([
   {
     slug: "il-gusto",
     category: "websites",
-    gallery: shots("il-gusto", MOCKUPS),
+    gallery: shots("il-gusto"),
     group: "food",
     title: { it: "Il Gusto", en: "Il Gusto" },
     client: "Pizzeria al taglio",
@@ -478,7 +474,7 @@ export const projects: Project[] = withGermanContentFallback<Project[]>([
   {
     slug: "chaumont",
     category: "websites",
-    gallery: shots("chaumont", ["mockup-hero"]),
+    gallery: shots("chaumont"),
     group: "culture",
     title: { it: "Château de Chaumont", en: "Château de Chaumont" },
     client: "Fan concept",
@@ -495,7 +491,7 @@ export const projects: Project[] = withGermanContentFallback<Project[]>([
   {
     slug: "museo-egizio",
     category: "websites",
-    gallery: shots("museo-egizio", MOCKUPS),
+    gallery: shots("museo-egizio"),
     group: "culture",
     title: { it: "Museo Egizio", en: "Museo Egizio" },
     client: "Torino",
@@ -512,7 +508,7 @@ export const projects: Project[] = withGermanContentFallback<Project[]>([
   {
     slug: "webtec-1",
     category: "websites",
-    gallery: shots("webtec-1", MOCKUPS),
+    gallery: shots("webtec-1"),
     group: "culture",
     title: { it: "Webtec Agency, concept 1", en: "Webtec Agency, concept 1" },
     client: "Stoccolma",
@@ -529,7 +525,7 @@ export const projects: Project[] = withGermanContentFallback<Project[]>([
   {
     slug: "webtec-2",
     category: "websites",
-    gallery: shots("webtec-2", MOCKUPS),
+    gallery: shots("webtec-2"),
     group: "culture",
     title: { it: "Webtec Agency, concept 2", en: "Webtec Agency, concept 2" },
     client: "Stoccolma",
@@ -546,7 +542,7 @@ export const projects: Project[] = withGermanContentFallback<Project[]>([
   {
     slug: "streetwear",
     category: "websites",
-    gallery: shots("streetwear", MOCKUPS),
+    gallery: shots("streetwear"),
     group: "brand",
     title: { it: "Streetwear", en: "Streetwear" },
     client: "E-commerce",
@@ -563,7 +559,7 @@ export const projects: Project[] = withGermanContentFallback<Project[]>([
   {
     slug: "rubina",
     category: "websites",
-    gallery: shots("rubina", MOCKUPS),
+    gallery: shots("rubina"),
     group: "brand",
     title: { it: "Rubina Stradella", en: "Rubina Stradella" },
     client: "Fotografia",
@@ -580,7 +576,7 @@ export const projects: Project[] = withGermanContentFallback<Project[]>([
   {
     slug: "self-order-kiosk",
     category: "websites",
-    gallery: shots("self-order-kiosk", MOCKUPS),
+    gallery: shots("self-order-kiosk"),
     group: "interfaces",
     title: { it: "Kiosk self-order", en: "Kiosk self-order" },
     client: "Food tech",
@@ -597,7 +593,7 @@ export const projects: Project[] = withGermanContentFallback<Project[]>([
   {
     slug: "spotify-clone",
     category: "websites",
-    gallery: shots("spotify-clone", MOCKUPS),
+    gallery: shots("spotify-clone"),
     group: "interfaces",
     title: { it: "Spotify UI clone", en: "Spotify UI clone" },
     client: "Interfaccia",
