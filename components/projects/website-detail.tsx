@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
-import { allocateShots, type CaseShot } from "@/components/projects/case-media";
-import { caseCopy, sbranoVideo, shotCaption } from "@/components/projects/case-copy";
-import { CaseLive, ProjectCase, type CaseImage, type CaseMeta } from "@/components/projects/project-case";
+import { caseCopy, sbranoVideo } from "@/components/projects/case-copy";
+import { caseShot, caseText } from "@/components/projects/case-design";
+import { CaseLive, ProjectCase, type CaseMeta } from "@/components/projects/project-case";
 import { getProjectCategory, websiteGroups, websitesInOrder } from "@/lib/content";
 import { localize, type Locale } from "@/lib/i18n";
 import { projectDocumentDescription, projectDocumentTitle, publicMeta } from "@/lib/seo";
@@ -22,14 +22,6 @@ export function websiteMetadata(slug: string, lang: Locale): Metadata {
   return publicMeta(lang, { title, description, itPath: path, images: [p.image as string] });
 }
 
-function same(a?: string, b?: string) {
-  return (a ?? "").trim().toLowerCase() === (b ?? "").trim().toLowerCase();
-}
-
-function asImage(shot: CaseShot, title: string, caption: string | undefined): CaseImage {
-  return { src: shot.src, alt: caption ? `${title}, ${caption}` : title, caption };
-}
-
 export function WebsiteDetail({ slug, lang }: { slug: string; lang: Locale }) {
   const list = websitesInOrder();
   const i = list.findIndex((w) => w.slug === slug);
@@ -42,33 +34,27 @@ export function WebsiteDetail({ slug, lang }: { slug: string; lang: Locale }) {
   const group = websiteGroups.find((item) => item.slug === p.group)?.label[lang];
   const nextGroup = websiteGroups.find((item) => item.slug === next.group)?.label[lang] ?? "";
   const category = getProjectCategory("websites")?.label[lang] ?? ui.projects;
-  const shots = allocateShots(typeof p.image === "string" ? p.image : null, p.gallery);
   const live = p.localizedUrl?.[lang] ?? p.url;
-  const captionFor = (shot: CaseShot) => (shot.kind === "mobile" ? ui.shotMobile : shotCaption(shot.src, lang));
+  const design = caseText(slug, lang);
+  if (!design) notFound();
+  const nextDesign = caseText(next.slug, lang);
+  const shot = (name: Parameters<typeof caseShot>[1]) => caseShot(slug, name);
+  const nextShot = caseShot(next.slug, "main");
 
-  const meta: CaseMeta[] = [];
-  if (p.client && !same(p.client, place)) meta.push({ label: ui.client, value: p.client });
-  if (group) meta.push({ label: ui.industry, value: group });
-  if (p.year) meta.push({ label: ui.year, value: p.year });
-  if (place) meta.push({ label: ui.location, value: place });
-  if (p.tech?.length) meta.push({ label: ui.stack, value: p.tech.join(", ") });
-  if (p.author) {
-    meta.push({
-      label: ui.author,
-      value: (
-        <a href={p.author.url} target="_blank" rel="noopener noreferrer">
-          {p.author.name}
-          <span className="pc-sr">{ui.newTab}</span>
-        </a>
-      ),
-    });
-  }
+  const meta: CaseMeta[] = [
+    { label: ui.client, value: design.client },
+    { label: ui.services, value: design.services },
+    ...(group ? [{ label: ui.industry, value: group }] : []),
+    ...(p.year ? [{ label: ui.year, value: p.year }] : []),
+    ...((design.location ?? place) ? [{ label: ui.location, value: design.location ?? place }] : []),
+  ];
 
-  const cards = shots.extra.flatMap((shot) => {
-    const caption = shotCaption(shot.src, lang);
-    if (!caption) return [];
-    return [{ title: caption, image: asImage(shot, title, caption) }];
-  });
+  const cards = [
+    { title: ui.type, text: design.fonts.join(" · "), image: { src: shot("type"), alt: `${title}, ${design.fonts.join(", ")}` } },
+    { title: ui.ui, text: design.ui, image: { src: shot("ui"), alt: `${title}, ${design.ui}` } },
+    { title: ui.responsive, text: ui.responsiveText, image: { src: shot("phone"), alt: `${title}, ${ui.responsive}`, fit: "contain" as const } },
+    { title: ui.nav, text: design.nav, image: { src: shot("nav"), alt: `${title}, ${design.nav}` } },
+  ];
 
   return (
     <>
@@ -83,23 +69,32 @@ export function WebsiteDetail({ slug, lang }: { slug: string; lang: Locale }) {
           { href: localize("/projects/websites", lang), label: category },
         ]}
         title={title}
-        subtitle={group}
-        location={place}
+        subtitle={design.subtitle}
+        location={design.location ?? place}
         year={p.year}
-        heroImage={typeof p.image === "string" ? { src: p.image, alt: title } : undefined}
-        lead={p.description?.[lang]}
+        heroFrame="tall"
+        heroImage={{ src: shot("showcase"), alt: title }}
+        lead={design.headline}
+        body={<p>{design.support}</p>}
         meta={meta}
         actions={live ? <CaseLive href={live} label={ui.live} newTab={ui.newTab} /> : undefined}
-        main={shots.main ? asImage(shots.main, title, captionFor(shots.main)) : undefined}
-        stack={shots.stack.map((shot) => asImage(shot, title, captionFor(shot)))}
-        mobile={shots.mobile ? asImage(shots.mobile, title, ui.shotMobile) : undefined}
+        main={{ src: shot("main"), alt: title }}
+        stack={[
+          { src: shot("page-a"), alt: `${title}, ${ui.gallery}` },
+          { src: shot("page-b"), alt: `${title}, ${ui.gallery}` },
+        ]}
+        mobile={{ src: shot("phone"), alt: `${title}, ${ui.shotMobile}`, fit: "contain" }}
         galleryExtra={p.slug === "sbrano" ? <SbranoVideo lang={lang} /> : undefined}
+        intentionNote={design.note}
+        palette={design.palette}
         cards={cards}
         next={{
           href: localize(`/projects/websites/${next.slug}`, lang),
           title: next.title[lang],
-          category: nextGroup,
-          image: typeof next.image === "string" ? next.image : undefined,
+          category: nextDesign?.subtitle || nextGroup,
+          image: nextDesign ? nextShot : (typeof next.image === "string" ? next.image : undefined),
+          index: ((i + 1) % list.length) + 1,
+          total: list.length,
         }}
       />
       <SiteFooter />

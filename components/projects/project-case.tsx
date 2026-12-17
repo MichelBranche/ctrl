@@ -9,7 +9,7 @@ import "./project-case.css";
 import "./projects.css";
 
 export type CaseMeta = { label: string; value: ReactNode; long?: boolean };
-export type CaseImage = { src: string; alt: string; caption?: string };
+export type CaseImage = { src: string; alt: string; caption?: string; fit?: "contain" };
 export type CaseCard = { title: string; text?: string; image?: CaseImage; icon?: ReactNode };
 export type CaseSlot = CaseImage | { node: ReactNode; caption?: string };
 
@@ -24,6 +24,8 @@ export type ProjectCaseProps = {
   year?: string;
   status?: string;
   heroImage?: CaseImage;
+  /** Tall showcase frame for the device hero. Wide keeps a landscape still, such as a film poster. */
+  heroFrame?: "tall" | "wide";
   lead?: ReactNode;
   body?: ReactNode;
   meta: CaseMeta[];
@@ -34,9 +36,10 @@ export type ProjectCaseProps = {
   mobile?: CaseSlot;
   galleryExtra?: ReactNode;
   intentionNote?: string;
+  palette?: string[];
   cards?: CaseCard[];
   aside?: ReactNode;
-  next?: { href: string; title: string; category: string; image?: string };
+  next?: { href: string; title: string; category: string; image?: string; index?: number; total?: number };
 };
 
 function withPeriod(title: string) {
@@ -46,6 +49,12 @@ function withPeriod(title: string) {
 
 function pad(n: number) {
   return String(n).padStart(2, "0");
+}
+
+const CASE_QUALITY = 95;
+
+function safeHex(value: string) {
+  return /^#[0-9a-fA-F]{6}$/.test(value) ? value : null;
 }
 
 function isImage(value: CaseSlot): value is CaseImage {
@@ -73,7 +82,7 @@ function ShotFigure({ item, className, sizes }: { item: CaseSlot; className: str
   if (isImage(item)) {
     return (
       <figure className={`pc-shot ${className}`} data-p-card>
-        <Image src={item.src} alt={item.caption ? "" : item.alt} fill sizes={sizes} className="pc-img" />
+        <Image src={item.src} alt={item.caption ? "" : item.alt} fill sizes={sizes} quality={CASE_QUALITY} className={item.fit === "contain" ? "pc-img pc-img-contain" : "pc-img"} />
         {item.caption ? <figcaption className="pc-cap">{item.caption}</figcaption> : null}
       </figure>
     );
@@ -92,7 +101,8 @@ function HeroPhoto({ image }: { image: CaseImage }) {
       src={image.src}
       alt={image.alt}
       fill
-      sizes="(max-width: 980px) 100vw, 46vw"
+      sizes="(max-width: 980px) 100vw, 56vw"
+      quality={CASE_QUALITY}
       loading="eager"
       fetchPriority="high"
       className="pc-img"
@@ -153,7 +163,7 @@ export function ProjectCase(props: ProjectCaseProps) {
               ) : null}
             </div>
             {props.heroImage ? (
-              <div className="pc-hero-media">
+              <div className="pc-hero-media" data-frame={props.heroFrame ?? "wide"}>
                 <HeroPhoto image={props.heroImage} />
               </div>
             ) : null}
@@ -192,11 +202,11 @@ export function ProjectCase(props: ProjectCaseProps) {
                 data-stack={stack.length ? String(stack.length) : undefined}
                 data-phone={props.mobile ? "" : undefined}
               >
-                {props.main ? <ShotFigure item={props.main} className="pc-shot-main" sizes="(max-width: 980px) 100vw, 58vw" /> : null}
+                {props.main ? <ShotFigure item={props.main} className="pc-shot-main" sizes="(max-width: 980px) 100vw, 70vw" /> : null}
                 {stack.map((item, n) => (
-                  <ShotFigure key={isImage(item) ? item.src : `stack-${n}`} item={item} className={n === 0 ? "pc-shot-a" : "pc-shot-b"} sizes="(max-width: 980px) 100vw, 30vw" />
+                  <ShotFigure key={isImage(item) ? item.src : `stack-${n}`} item={item} className={n === 0 ? "pc-shot-a" : "pc-shot-b"} sizes="(max-width: 980px) 100vw, 36vw" />
                 ))}
-                {props.mobile ? <ShotFigure item={props.mobile} className="pc-shot-phone" sizes="(max-width: 980px) 80vw, 18vw" /> : null}
+                {props.mobile ? <ShotFigure item={props.mobile} className="pc-shot-phone" sizes="(max-width: 980px) 100vw, 28vw" /> : null}
               </div>
               {props.galleryExtra}
             </div>
@@ -210,13 +220,27 @@ export function ProjectCase(props: ProjectCaseProps) {
                 <h2 className="pc-kicker" id="pc-built-title">{c.built}</h2>
                 {props.intentionNote ? <p className="pc-note">{props.intentionNote}</p> : null}
               </div>
+              {props.palette?.length ? (
+                <ul className="pc-swatches" aria-label={c.palette}>
+                  {props.palette.map((hex) => {
+                    const color = safeHex(hex);
+                    if (!color) return null;
+                    return (
+                      <li key={color}>
+                        <span className="pc-swatch" style={{ background: color }} />
+                        <span>{color}</span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              ) : null}
               {cards.length ? (
                 <ul className="pc-cards">
                   {cards.map((card) => (
                     <li key={card.title} className="pc-feature" data-p-card>
                       {card.image ? (
                         <div className="pc-feature-media">
-                          <Image src={card.image.src} alt={card.image.alt} fill sizes="(max-width: 640px) 100vw, (max-width: 980px) 50vw, 22vw" className="pc-img" />
+                          <Image src={card.image.src} alt={card.image.alt} fill sizes="(max-width: 640px) 100vw, (max-width: 980px) 50vw, 28vw" quality={CASE_QUALITY} className={card.image.fit === "contain" ? "pc-img pc-img-contain" : "pc-img"} />
                         </div>
                       ) : null}
                       {card.icon ? <span className="pc-feature-icon" aria-hidden="true">{card.icon}</span> : null}
@@ -238,6 +262,9 @@ export function ProjectCase(props: ProjectCaseProps) {
           <section className="pc-block" aria-labelledby="pc-next-title">
             <div className="pc-card" data-p-fade-scroll>
               <Link href={props.next.href} className="pc-next-link">
+                {props.next.index && props.next.total ? (
+                  <p className="pc-index pc-next-index" aria-hidden="true">{pad(props.next.index)} — {pad(props.next.total)}</p>
+                ) : null}
                 <div>
                   <p className="pc-kicker">{c.next}</p>
                   <h2 className="pc-next-title" id="pc-next-title">{withPeriod(props.next.title)}</h2>
@@ -251,7 +278,7 @@ export function ProjectCase(props: ProjectCaseProps) {
                 </div>
                 {props.next.image ? (
                   <div className="pc-next-media">
-                    <Image src={props.next.image} alt="" fill sizes="(max-width: 980px) 100vw, 42vw" className="pc-img" />
+                    <Image src={props.next.image} alt="" fill sizes="(max-width: 980px) 100vw, 50vw" quality={CASE_QUALITY} className="pc-img" />
                   </div>
                 ) : null}
               </Link>

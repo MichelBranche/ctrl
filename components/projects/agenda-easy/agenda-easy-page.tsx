@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { caseCopy } from "@/components/projects/case-copy";
+import { caseShot, caseText } from "@/components/projects/case-design";
 import { CaseLive, ProjectCase } from "@/components/projects/project-case";
 import { AGENDA_EASY_LIVE, AGENDA_EASY_VIDEO, agendaCopy } from "./copy";
 import { YouTubeFacade } from "./youtube-facade";
@@ -18,25 +19,13 @@ export function agendaEasyMetadata(lang: Locale): Metadata {
   return publicMeta(lang, { title: c.metaTitle, description: c.metaDescription, itPath: AGENDA_EASY_PATH, images: [`${IMG}/hero.webp`] });
 }
 
-const ICONS = {
-  calendar: "M4 6h16v14H4zM4 10h16M8 3v4M16 3v4",
-  user: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 21a7.5 7.5 0 0 1 15 0",
-  layers: "M12 3 3 8l9 5 9-5-9-5zM3 13l9 5 9-5M3 17.5l9 5 9-5",
-  chart: "M5 20V12M10 20V6M15 20v-9M20 20V4",
-} as const;
-
-function Icon({ d }: { d: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" strokeLinecap="round">
-      <path d={d} />
-    </svg>
-  );
-}
-
 export function AgendaEasyView({ lang }: { lang: Locale }) {
   const c = agendaCopy[lang];
   const ui = caseCopy(lang);
+  const design = caseText("agenda-easy", lang);
+  if (!design) return null;
   const category = getProjectCategory("webapps")?.label[lang] ?? c.tag;
+  const shot = (name: Parameters<typeof caseShot>[1]) => caseShot("agenda-easy", name);
   return (
     <>
       <SiteHeader />
@@ -50,13 +39,25 @@ export function AgendaEasyView({ lang }: { lang: Locale }) {
           { href: localize("/services/webapp", lang), label: category },
         ]}
         title="Agenda Easy"
-        subtitle={c.lead}
+        subtitle={design.subtitle}
+        location={design.location}
         status={c.status}
-        heroImage={{ src: `${IMG}/hero.webp`, alt: c.heroAlt }}
-        lead={c.overviewTitle.map((line) => <span key={line}>{line}</span>)}
-        body={<p>{c.overviewText}</p>}
+        heroFrame="tall"
+        heroImage={{ src: shot("showcase"), alt: c.heroAlt }}
+        lead={design.headline}
+        body={(
+          <>
+            <p>{design.support}</p>
+            <ul className="pc-feature-list">
+              {c.features.map((feature) => <li key={feature.title}><strong>{feature.title}.</strong> {feature.text}</li>)}
+            </ul>
+          </>
+        )}
         meta={[
+          { label: ui.client, value: design.client },
+          { label: ui.services, value: design.services },
           { label: ui.industry, value: category },
+          ...(design.location ? [{ label: ui.location, value: design.location }] : []),
           ...c.facts.map((fact) => ({ label: fact.label, value: fact.value, long: true })),
         ]}
         actions={(
@@ -65,19 +66,26 @@ export function AgendaEasyView({ lang }: { lang: Locale }) {
             <a className="pc-text-link" href="#video">{c.watch}</a>
           </>
         )}
-        main={{ src: `${IMG}/screen-desktop.webp`, alt: c.screensAlt[0] }}
-        mobile={{ src: `${IMG}/screen-mobile.webp`, alt: c.screensAlt[1] }}
+        main={{ src: shot("main"), alt: c.screensAlt[0] }}
+        stack={[
+          { src: shot("page-a"), alt: c.screensAlt[0] },
+          { src: shot("page-b"), alt: c.screensAlt[1] },
+        ]}
+        mobile={{ src: shot("phone"), alt: c.screensAlt[1], fit: "contain" }}
         galleryExtra={(
           <div className="pc-embed" id="video">
             <h3 className="pc-embed-title">{c.videoKicker}</h3>
             <YouTubeFacade id={AGENDA_EASY_VIDEO} title={c.videoLabel} play={c.play} poster={`${IMG}/video-poster.webp`} />
           </div>
         )}
-        cards={c.features.map((feature) => ({
-          title: feature.title,
-          text: feature.text,
-          icon: <Icon d={ICONS[feature.icon]} />,
-        }))}
+        intentionNote={design.note}
+        palette={design.palette}
+        cards={[
+          { title: ui.type, text: design.fonts.join(" · "), image: { src: shot("type"), alt: design.fonts.join(", ") } },
+          { title: ui.ui, text: design.ui, image: { src: shot("ui"), alt: design.ui } },
+          { title: ui.responsive, text: ui.responsiveText, image: { src: shot("phone"), alt: c.screensAlt[1], fit: "contain" } },
+          { title: ui.nav, text: design.nav, image: { src: shot("nav"), alt: design.nav } },
+        ]}
       />
       <SiteFooter />
     </>
