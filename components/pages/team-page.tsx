@@ -45,8 +45,8 @@ export async function TeamView({ lang }: { lang: Locale }) {
         </section>
 
         <ul className="tb-grid" id="team-grid">
-          {team.map((member, i) => (
-            <TeamBadge key={member.slug} member={member} lang={lang} priority={i < 2} />
+          {team.map((member) => (
+            <TeamBadge key={member.slug} member={member} lang={lang} />
           ))}
         </ul>
       </main>
