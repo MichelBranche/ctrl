@@ -1,8 +1,8 @@
 /* Three-dimensional team badges. */
 .tb-grid {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  width: min(100%, calc(318px * 3 + 2 * var(--gutter)));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: min(100%, calc(318px * 3));
   margin: -1.5rem auto 0;
   padding: 0 var(--gutter) 7rem;
   list-style: none;
@@ -11,11 +11,16 @@
 
 .tb {
   position: relative;
-  grid-column: span 2;
+  grid-column: auto;
   min-width: 0;
 }
-.tb:nth-child(1) { grid-column: 2 / span 2; z-index: 2; }
-.tb:nth-child(2) { grid-column: 4 / span 2; z-index: 1; }
+.tb:nth-child(1) { z-index: 1; }
+.tb:nth-child(2) { z-index: 2; }
+.tb:nth-child(3) { z-index: 3; }
+.tb:nth-child(4) { z-index: 1; }
+.tb:nth-child(5) { z-index: 2; }
+.tb:nth-child(6) { z-index: 3; }
+.tb:hover { z-index: 5; }
 
 .tb-lanyard {
   width: min(100%, 318px);
@@ -39,15 +44,22 @@
   border: 0;
 }
 
+@media (min-width: 1041px) {
+  .tb-grid { column-gap: 0; }
+  .tb:nth-child(3n + 2) { margin-inline: -74px; }
+  .tb:nth-child(3n) { margin-left: -148px; }
+}
+
 @media (max-width: 1040px) {
-  .tb-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); width: min(100%, calc(300px * 2 + 2 * var(--gutter))); }
-  .tb, .tb:nth-child(1), .tb:nth-child(2) { grid-column: span 2; }
+  .tb-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); width: min(100%, calc(300px * 2 + 2 * var(--gutter))); }
+  .tb:nth-child(n) { grid-column: auto; margin-inline: -28px; }
+  .tb:nth-child(odd) { z-index: 1; }
+  .tb:nth-child(even) { z-index: 2; }
 }
 
 @media (max-width: 620px) {
   .tb-grid { grid-template-columns: minmax(0, 1fr); width: 100%; margin-top: -1rem; }
-  .tb, .tb:nth-child(n) { grid-column: 1; }
+  .tb, .tb:nth-child(n) { grid-column: 1; margin-inline: 0; }
   .tb-lanyard { height: 480px; }
   .tb-details { min-height: 44px; margin-top: -0.5rem; }
 }
-
