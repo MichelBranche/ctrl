@@ -19,7 +19,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ slug
   const lang: Locale = locales.includes(requestedLocale as Locale) ? (requestedLocale as Locale) : "it";
   const name = escapeXml(member.name);
   const role = escapeXml(member.role[lang]);
-  const photoUrl = new URL(member.photo, request.url);
+  const photoUrl = new URL(member.photo, "https://www.ctrlagency.dev");
   const photoResponse = await fetch(photoUrl, { cache: "force-cache" });
   const photoType = photoResponse.headers.get("content-type")?.split(";")[0] ?? "image/webp";
   const photo = photoResponse.ok && photoType.startsWith("image/")
