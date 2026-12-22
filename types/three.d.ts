@@ -1,1 +1,41 @@
-declare module "three";
+declare module "three" {
+  export type Material = any;
+  export type Quaternion = any;
+  export type Vector3 = any;
+  export type WebGLProgramParametersWithUniforms = any;
+  export type WebGLRenderer = any;
+
+  export const BufferAttribute: any;
+  export const BufferGeometry: any;
+  export const CanvasTexture: any;
+  export const CatmullRomCurve3: any;
+  export const ClampToEdgeWrapping: any;
+  export const Color: any;
+  export const DataTexture: any;
+  export const DirectionalLight: any;
+  export const DoubleSide: any;
+  export const ExtrudeGeometry: any;
+  export const Group: any;
+  export const LinearFilter: any;
+  export const LinearMipmapLinearFilter: any;
+  export const Matrix4: any;
+  export const Mesh: any;
+  export const MeshBasicMaterial: any;
+  export const MeshPhysicalMaterial: any;
+  export const MeshStandardMaterial: any;
+  export const NeutralToneMapping: any;
+  export const Path: any;
+  export const PerspectiveCamera: any;
+  export const PlaneGeometry: any;
+  export const PMREMGenerator: any;
+  export const Raycaster: any;
+  export const RepeatWrapping: any;
+  export const Scene: any;
+  export const Shape: any;
+  export const ShapeGeometry: any;
+  export const SRGBColorSpace: any;
+  export const TorusGeometry: any;
+  export const Vector2: any;
+  export const Vector3: any;
+  export const WebGLRenderer: any;
+}
