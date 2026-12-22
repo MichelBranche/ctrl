@@ -36,6 +36,7 @@ declare module "three" {
   export const SRGBColorSpace: any;
   export const TorusGeometry: any;
   export const Vector2: any;
+  export const Quaternion: any;
   export const Vector3: any;
   export const WebGLRenderer: any;
 }
