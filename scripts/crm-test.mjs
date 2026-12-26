@@ -494,6 +494,8 @@ try {
   assert.deepEqual([bad.c, bad.tab, bad.resp, bad.ordina, bad.p, bad.dir], ["", "dettagli", "", "aggiornato", 1, "desc"], "invalid params fall back to defaults");
   assert.equal(N.rubricaSearch(q, { c: "" }), "?q=Mario&fase=call&ordina=nome&dir=asc&p=3", "closing the panel keeps filters, sort and page");
   assert.equal(N.rubricaSearch(q, { c: uuid, tab: "dettagli" }), `?q=Mario&fase=call&ordina=nome&dir=asc&p=3&c=${uuid}`);
+  assert.equal(N.rubricaSearch(N.parseRubricaQuery({ regione: "unassigned", settore: "hospitality" })), "?settore=hospitality&regione=unassigned");
+  assert.equal(N.rubricaSearch(N.parseRubricaQuery({ provincia: "TO" })), "?provincia=TO");
   assert.equal(N.rubricaSearch(N.parseRubricaQuery({})), "", "defaults give a clean URL");
   assert.equal(N.rubricaSearch(N.parseRubricaQuery({ tab: "note" })), "", "no tab without an open contact");
   assert.equal(N.savedViewParams(`q=mario%40rossi.it&c=${uuid}&p=4&fase=call&citta=Alba&resp=me&ordina=punteggio&dir=desc`), "fase=call&citta=Alba&resp=me&ordina=punteggio&dir=desc", "saved views drop search text, contact and page");

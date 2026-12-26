@@ -51,6 +51,9 @@ export function RubricaToolbar({ query, types, cities, owners, userId, layout = 
         {query.ordina !== layout.defaultSort || query.dir !== "desc" ? <><input type="hidden" name="ordina" value={query.ordina} /><input type="hidden" name="dir" value={query.dir} /></> : null}
         {query.c ? <input type="hidden" name="c" value={query.c} /> : null}
         {query.c && query.tab !== layout.defaultTab ? <input type="hidden" name="tab" value={query.tab} /> : null}
+        {query.regione ? <input type="hidden" name="regione" value={query.regione} /> : null}
+        {query.provincia ? <input type="hidden" name="provincia" value={query.provincia} /> : null}
+        {query.settore ? <input type="hidden" name="settore" value={query.settore} /> : null}
         <details className="crm-menu">
           <summary className="adm-btn adm-btn-sm crm-toolbar-btn"><CrmIcon d={FUNNEL} />Filtri{extra ? <span className="crm-count">{extra}</span> : null}</summary>
           <div className="crm-menu-list crm-menu-form">

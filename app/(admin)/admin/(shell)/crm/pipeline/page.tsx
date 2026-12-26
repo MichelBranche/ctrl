@@ -17,7 +17,7 @@ import { requireSection } from "@/lib/admin";
 import { contactTouches, countContacts, crmOwners, facets, getContact, listContacts, type Contact } from "@/lib/crm";
 import { conversionRate, isDealPriority, isSource, isStage, SOURCE_LABEL, STAGES } from "@/lib/crm-core";
 import { ISTAT_REGIONS } from "@/lib/italy-geo";
-import { regionFilterLabel, resolveRegionFilter } from "@/lib/italy-region-normalize";
+import { regionFilterLabel, resolveRegionFilter, resolveSectorFilter } from "@/lib/italy-region-normalize";
 import { kpiWeekChange, recordOggiKpis } from "@/lib/crm-kpi";
 import {
   contactMailHref, PANEL_TABS, parsePipelineQuery, PIPELINE, pipelineSearch, type PanelTab, type PipelineQuery,
@@ -70,6 +70,8 @@ async function Body({ searchParams }: { searchParams: Promise<SP> }) {
     owner: query.resp === "me" ? me.id : query.resp || undefined,
     source: isSource(query.fonte) ? query.fonte : undefined,
     region: contactsMode ? query.regione || undefined : undefined,
+    province: contactsMode ? query.provincia || undefined : undefined,
+    sector: contactsMode ? resolveSectorFilter(query.settore) ?? undefined : undefined,
     country: contactsMode ? query.stato || undefined : undefined,
     limit: BOARD_LIMIT,
   };
@@ -179,11 +181,23 @@ async function Body({ searchParams }: { searchParams: Promise<SP> }) {
           </div>
         </div>
 
-        {contactsMode && query.regione ? (
+        {contactsMode && (query.regione || query.provincia || query.settore) ? (
           <p className="rb-chips" aria-label="Filtri attivi">
-            <Link className="rb-chip" href={href({ regione: "" }) as Route} scroll={false} aria-label={`Togli il filtro Regione: ${regionFilterLabel(query.regione)}`}>
-              <span>Regione</span><b>{regionFilterLabel(query.regione)}</b>
-            </Link>
+            {query.regione ? (
+              <Link className="rb-chip" href={href({ regione: "" }) as Route} scroll={false} aria-label={`Togli il filtro Regione: ${regionFilterLabel(query.regione)}`}>
+                <span>Regione</span><b>{regionFilterLabel(query.regione)}</b>
+              </Link>
+            ) : null}
+            {query.provincia ? (
+              <Link className="rb-chip" href={href({ provincia: "" }) as Route} scroll={false} aria-label={`Togli il filtro Provincia: ${query.provincia}`}>
+                <span>Provincia</span><b>{query.provincia.toUpperCase()}</b>
+              </Link>
+            ) : null}
+            {query.settore ? (
+              <Link className="rb-chip" href={href({ settore: "" }) as Route} scroll={false} aria-label={`Togli il filtro Settore: ${query.settore}`}>
+                <span>Settore</span><b>{query.settore}</b>
+              </Link>
+            ) : null}
           </p>
         ) : null}
         <PipelineSearch action={PIPELINE}>
@@ -195,6 +209,8 @@ async function Body({ searchParams }: { searchParams: Promise<SP> }) {
           {query.fonte ? <input type="hidden" name="fonte" value={query.fonte} /> : null}
           {contactsMode && query.citta ? <input type="hidden" name="citta" value={query.citta} /> : null}
           {contactsMode && query.regione ? <input type="hidden" name="regione" value={query.regione} /> : null}
+          {contactsMode && query.provincia ? <input type="hidden" name="provincia" value={query.provincia} /> : null}
+          {contactsMode && query.settore ? <input type="hidden" name="settore" value={query.settore} /> : null}
           {contactsMode && query.stato ? <input type="hidden" name="stato" value={query.stato} /> : null}
           {!contactsMode && query.prio ? <input type="hidden" name="prio" value={query.prio} /> : null}
           {!contactsMode && query.periodo !== "mese" ? <input type="hidden" name="periodo" value={query.periodo} /> : null}

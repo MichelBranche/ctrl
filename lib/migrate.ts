@@ -344,6 +344,14 @@ export function ensureCrmSchema(): Promise<void> {
     // Additive only: contacted count and contacted potential, null on days that cannot be rebuilt. Rollback: the app ignores the columns.
     await addColumn("crm_kpi_daily", "contacts_contacted", "INTEGER");
     await addColumn("crm_kpi_daily", "potential_value_cents", "INTEGER");
+    // Additive only: regions marked "In campagna" on the coverage map (db/024). Rollback: DROP TABLE crm_campaign_focus.
+    await db().execute(`CREATE TABLE IF NOT EXISTS crm_campaign_focus (
+      id TEXT PRIMARY KEY, region_slug TEXT NOT NULL, sector TEXT NOT NULL DEFAULT 'tutti',
+      target_leads INTEGER, created_by TEXT,
+      created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+      updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+      UNIQUE(region_slug, sector)
+    )`);
   }).catch((error) => { crmReady = null; throw error; });
   return crmReady;
 }

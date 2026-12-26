@@ -8,7 +8,7 @@ import { CrmIcon } from "@/components/admin/crm/crm-ui";
 import { SOURCES, SOURCE_LABEL, STAGES, STAGE_LABEL, type Stage } from "@/lib/crm-core";
 import { RUBRICA, RUBRICA_SORTS, rubricaSearch, type RubricaQuery, type RubricaSegment, type RubricaSort } from "@/lib/crm-nav";
 import { SECTOR_LABEL, isCoverageSector } from "@/lib/italy-geo";
-import { regionFilterLabel, resolveRegionFilter, resolveSectorFilter } from "@/lib/italy-region-normalize";
+import { provinceFilterLabel, regionFilterLabel, resolveRegionFilter, resolveSectorFilter } from "@/lib/italy-region-normalize";
 
 type SavedView = { id: string; name: string; params: string; shared: boolean; mine: boolean };
 
@@ -133,7 +133,7 @@ function Filters({ query, cities, regions, countries, types, owners }: { query: 
     if (queued.current) window.clearTimeout(queued.current);
     queued.current = window.setTimeout(() => go(), 200);
   };
-  const extra = [query.fase, query.citta, query.regione, query.stato, query.categoria, query.settore, query.fonte, query.resp, query.archivio ? "1" : ""].filter(Boolean).length;
+  const extra = [query.fase, query.citta, query.regione, query.provincia, query.stato, query.categoria, query.settore, query.fonte, query.resp, query.archivio ? "1" : ""].filter(Boolean).length;
   return (
     <form ref={form} className="rb-filters" role="search" aria-label="Cerca e filtra la rubrica" action={RUBRICA} onSubmit={go}>
       {query.seg !== "tutti" ? <input type="hidden" name="seg" value={query.seg} /> : null}
@@ -141,6 +141,7 @@ function Filters({ query, cities, regions, countries, types, owners }: { query: 
       {query.ordina !== "aggiornato" || query.dir !== "desc" ? <><input type="hidden" name="ordina" value={query.ordina} /><input type="hidden" name="dir" value={query.dir} /></> : null}
       {query.c ? <input type="hidden" name="c" value={query.c} /> : null}
       {query.settore ? <input type="hidden" name="settore" value={query.settore} /> : null}
+      {query.provincia ? <input type="hidden" name="provincia" value={query.provincia} /> : null}
       <label className="rb-search">
         <CrmIcon d={SEARCH} />
         <span className="adm-sr">Cerca</span>
@@ -208,6 +209,7 @@ function Chips({ query, owners }: { query: RubricaQuery; owners: { id: string; n
     ...(query.fase && (STAGES as readonly string[]).includes(query.fase) ? [{ key: "fase", label: "Fase", value: STAGE_LABEL[query.fase as Stage], href: drop({ fase: "" }), stage: query.fase }] : []),
     ...(query.citta ? [{ key: "citta", label: "Città", value: query.citta, href: drop({ citta: "" }) }] : []),
     ...(query.regione ? [{ key: "regione", label: "Regione", value: regionFilterLabel(query.regione), href: drop({ regione: "" }) }] : []),
+    ...(query.provincia ? [{ key: "provincia", label: "Provincia", value: provinceFilterLabel(query.provincia), href: drop({ provincia: "" }) }] : []),
     ...(query.stato ? [{ key: "stato", label: "Stato / Paese", value: query.stato, href: drop({ stato: "" }) }] : []),
     ...(query.categoria ? [{ key: "categoria", label: "Categoria", value: query.categoria, href: drop({ categoria: "" }) }] : []),
     ...(query.settore ? [{ key: "settore", label: "Settore", value: isCoverageSector(query.settore) ? SECTOR_LABEL[query.settore] : (resolveSectorFilter(query.settore) ? SECTOR_LABEL[resolveSectorFilter(query.settore)!] : query.settore), href: drop({ settore: "" }) }] : []),
@@ -223,7 +225,7 @@ function Chips({ query, owners }: { query: RubricaQuery; owners: { id: string; n
           {c.stage ? <i aria-hidden="true" /> : null}<span>{c.label}</span><b>{c.value}</b><CrmIcon d={X} />
         </Link>
       ))}
-      {chips.length > 1 ? <Link className="rb-chip-clear" href={`${RUBRICA}${rubricaSearch(query, { q: "", fase: "", citta: "", regione: "", stato: "", categoria: "", settore: "", fonte: "", resp: "", archivio: false, p: 1 })}` as Route} scroll={false}>Azzera tutto</Link> : null}
+      {chips.length > 1 ? <Link className="rb-chip-clear" href={`${RUBRICA}${rubricaSearch(query, { q: "", fase: "", citta: "", regione: "", provincia: "", stato: "", categoria: "", settore: "", fonte: "", resp: "", archivio: false, p: 1 })}` as Route} scroll={false}>Azzera tutto</Link> : null}
     </div>
   );
 }

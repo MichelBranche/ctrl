@@ -67,7 +67,7 @@ async function Body({ searchParams }: { searchParams: Promise<SP> }) {
   const today = romeToday();
   const founder = isFounder(me);
   const filter: ContactFilter = {
-    q: query.q || undefined, stage: isStage(query.fase) ? query.fase : undefined, type: query.categoria || undefined, city: query.citta || undefined, region: query.regione || undefined, country: query.stato || undefined,
+    q: query.q || undefined, stage: isStage(query.fase) ? query.fase : undefined, type: query.categoria || undefined, city: query.citta || undefined, region: query.regione || undefined, province: query.provincia || undefined, country: query.stato || undefined,
     sector: resolveSectorFilter(query.settore) ?? undefined,
     source: isSource(query.fonte) ? query.fonte : undefined, archived: query.archivio,
     owner: query.seg === "liberi" ? "none" : query.resp === "me" ? me.id : query.resp || undefined,
@@ -110,7 +110,7 @@ async function Body({ searchParams }: { searchParams: Promise<SP> }) {
     };
   });
   const from = total ? (page - 1) * RUBRICA_PAGE_SIZE + 1 : 0;
-  const filtered = Boolean(filter.q || filter.stage || filter.type || filter.sector || filter.city || filter.region || filter.country || filter.source || filter.owner || filter.archived || filter.kind);
+  const filtered = Boolean(filter.q || filter.stage || filter.type || filter.sector || filter.city || filter.region || filter.province || filter.country || filter.source || filter.owner || filter.archived || filter.kind);
   const regionOptions = [
     ...ISTAT_REGIONS.map((r) => r.slug),
     ...f.regions.filter((r) => !resolveRegionFilter(r)),

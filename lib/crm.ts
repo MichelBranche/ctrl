@@ -8,7 +8,7 @@ import { dedupeKeys, hasKeys, isSource, isStage, STAGES, type DraftStatus, type 
 import { KIND_SQL, type ContactKind } from "@/lib/crm-kind";
 import { matchingContactIds } from "@/lib/crm-coverage";
 import { isCoverageSector, type CoverageSector } from "@/lib/italy-geo";
-import { resolveRegionFilter, resolveSectorFilter } from "@/lib/italy-region-normalize";
+import { isUnassignedRegionFilter, resolveProvinceFilter, resolveRegionFilter, resolveSectorFilter } from "@/lib/italy-region-normalize";
 import { canAccess, type Perms } from "@/lib/team-types";
 
 export type Contact = {
@@ -221,6 +221,8 @@ export type ContactFilter = {
   iris?: "any" | string;
   /** Target sector slug (`hospitality`, `ristorazione`, …). Matched after category normalization. */
   sector?: CoverageSector | string;
+  /** Official 2-letter province (`TO`, `MI`, …), matched after location normalization. */
+  province?: string;
   /** Restrict to these ids after region/sector normalization. */
   ids?: string[];
 };
@@ -256,16 +258,18 @@ function contactWhere(f: ContactFilter): { where: string; args: InValue[] } {
   else if (f.iris) { where.push("c.iris_request_id = ?"); args.push(f.iris); }
   return { where: where.join(" AND "), args };
 }
-/** Turn a region name/slug or a target sector into an id list, so filters follow the same normalization as the map. */
+/** Turn a region name/slug, unmapped flag, province or target sector into an id list, so filters follow the same normalization as the map. */
 async function withDerivedFilters(f: ContactFilter): Promise<ContactFilter> {
-  const slug = f.region ? resolveRegionFilter(f.region) : null;
+  const unmapped = Boolean(f.region && isUnassignedRegionFilter(f.region));
+  const slug = !unmapped && f.region ? resolveRegionFilter(f.region) : null;
+  const province = f.province ? resolveProvinceFilter(f.province) : null;
   const sectorRaw = f.sector ? resolveSectorFilter(String(f.sector)) : null;
   const sector = sectorRaw && sectorRaw !== "tutti" && isCoverageSector(sectorRaw) ? sectorRaw : null;
-  if (!slug && !sector) return f;
+  if (!slug && !sector && !unmapped && !province) return f;
   const ids = await matchingContactIds({
-    regionSlug: slug, exactRegion: slug ? null : f.region, sector, archived: f.archived,
+    regionSlug: slug, exactRegion: slug || unmapped ? null : f.region, unmapped, province, sector, archived: f.archived,
   });
-  return { ...f, region: slug ? undefined : f.region, ids: ids ?? undefined };
+  return { ...f, region: slug || unmapped ? undefined : f.region, ids: ids ?? undefined };
 }
 
 export async function listContacts(f: ContactFilter = {}): Promise<Contact[]> {

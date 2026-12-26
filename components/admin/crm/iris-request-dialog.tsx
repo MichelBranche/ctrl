@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import type { Route } from "next";
 import { useRouter } from "next/navigation";
@@ -16,18 +16,25 @@ const SEARCH = "M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.3-4.3";
 /**
  * Founder-only "Chiedi a Iris". The server checks the role, the daily credit and the single active request again.
  */
-export function IrisRequestDialog({ notice }: { notice: IrisNotice | null }) {
+export function IrisRequestDialog({ notice, prefill, autoOpen }: {
+  notice: IrisNotice | null;
+  prefill?: { zone: string; sectors: string[] } | null;
+  autoOpen?: boolean;
+}) {
   const dialog = useRef<HTMLDialogElement>(null);
   const form = useRef<HTMLFormElement>(null);
   const router = useRouter();
-  const [sectors, setSectors] = useState<string[]>([]);
+  const [sectors, setSectors] = useState<string[]>(prefill?.sectors ?? []);
   const [draft, setDraft] = useState("");
   const [criteria, setCriteria] = useState<SiteCriterion[]>([]);
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
   const blocked = notice?.blocked === true;
 
-  const reset = () => { setSectors([]); setDraft(""); setCriteria([]); setError(""); setPending(false); };
+  const reset = () => { setSectors(prefill?.sectors ?? []); setDraft(""); setCriteria([]); setError(""); setPending(false); };
+  useEffect(() => {
+    if (autoOpen) dialog.current?.showModal();
+  }, [autoOpen]);
   const close = () => { dialog.current?.close(); reset(); };
   const addSector = () => {
     const value = draft.trim();
@@ -82,7 +89,7 @@ export function IrisRequestDialog({ notice }: { notice: IrisNotice | null }) {
             </div>
           ) : null}
           <label className="adm-field"><span>Zona</span>
-            <input className="adm-input" name="zone" required maxLength={120} placeholder="Alba, Cuneo, Langhe" />
+            <input className="adm-input" name="zone" required maxLength={120} placeholder="Alba, Cuneo, Langhe" defaultValue={prefill?.zone ?? ""} />
           </label>
           <fieldset className="adm-field">
             <legend>Settori</legend>
