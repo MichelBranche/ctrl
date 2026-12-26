@@ -134,12 +134,22 @@ if (who !== "empty" && !(await run("SELECT 1 FROM crm_contacts LIMIT 1")).rows.l
     ["00000000-0000-4000-8000-000000000308", "Ferramenta Etna (QA)", "Ferramenta", "Catania", "Sicilia", "nuovo"],
     ["00000000-0000-4000-8000-000000000309", "Agriturismo Gallura (QA)", "Agriturismo", "Sassari", "Sardegna", "contattato"],
     ["00000000-0000-4000-8000-000000000310", "Studio Dentistico Dora (QA)", "Medicale", "Aosta", "AO", "vinto"],
+    ["00000000-0000-4000-8000-000000000311", "Lead senza luogo (QA)", "Altro", null, null, "nuovo"],
+    ["00000000-0000-4000-8000-000000000312", "Contatto estero (QA)", "Hotel", "Parigi", null, "nuovo"],
   ];
   for (const [id, name, type, city, region, stage] of extra) {
     await run(`INSERT INTO crm_contacts (id, business_name, type, email, city, region, source, stage, created_at, updated_at)
       VALUES (?, ?, ?, ?, ?, ?, 'manuale', ?, ?, ?)`,
       [id, name, type, `${id.slice(-3)}@example.test`, city, region, stage, ago(12), ago(4)]);
   }
+  await run(`INSERT INTO crm_opportunities (id, contact_id, title, stage, value_eur, source, opened_at, created_at, updated_at)
+    VALUES ('00000000-0000-4000-8000-0000000000e1', '00000000-0000-4000-8000-000000000001', 'Sito Ottica Bianchi', 'preventivo', 4800, 'radar', ?, ?, ?)`,
+    [ago(20), ago(20), ago(2)]);
+  await run(`INSERT INTO crm_opportunities (id, contact_id, title, stage, value_eur, source, opened_at, created_at, updated_at)
+    VALUES ('00000000-0000-4000-8000-0000000000e2', '00000000-0000-4000-8000-000000000002', 'Studio Ferri online', 'call', 3500, 'sito', ?, ?, ?)`,
+    [ago(18), ago(18), ago(3)]);
+  await run(`INSERT INTO crm_campaign_focus (id, region_slug, sector, target_leads, created_by)
+    VALUES ('00000000-0000-4000-8000-0000000000f1', 'piemonte', 'tutti', 150, 'qa-michel')`);
 }
 
 const id = { commerciale: "qa-giulia", pm: "qa-pm", posta: "qa-posta", vendite: "qa-vendite" }[who] ?? "qa-michel";

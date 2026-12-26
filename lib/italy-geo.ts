@@ -105,3 +105,43 @@ export const ISTAT_ATECO_CAPTION = ISTAT_SECTORS.map((key) => {
   const map = ISTAT.metadata.atecoMapping[key];
   return `${SECTOR_LABEL[key]}: ATECO ${map?.codes.join("+") ?? ""}`;
 }).join(" · ");
+
+/** Official province names keyed by the 2-letter code used in ISTAT_REGIONS.provinces. */
+export const PROVINCE_LABEL: Record<string, string> = {
+  AG: "Agrigento", AL: "Alessandria", AN: "Ancona", AO: "Aosta", AP: "Ascoli Piceno", AQ: "L'Aquila", AR: "Arezzo", AT: "Asti", AV: "Avellino",
+  BA: "Bari", BG: "Bergamo", BI: "Biella", BL: "Belluno", BN: "Benevento", BO: "Bologna", BR: "Brindisi", BS: "Brescia", BT: "Barletta-Andria-Trani", BZ: "Bolzano",
+  CA: "Cagliari", CB: "Campobasso", CE: "Caserta", CH: "Chieti", CL: "Caltanissetta", CN: "Cuneo", CO: "Como", CR: "Cremona", CS: "Cosenza", CT: "Catania", CZ: "Catanzaro",
+  EN: "Enna", FC: "Forlì-Cesena", FE: "Ferrara", FG: "Foggia", FI: "Firenze", FM: "Fermo", FR: "Frosinone",
+  GE: "Genova", GO: "Gorizia", GR: "Grosseto",
+  IM: "Imperia", IS: "Isernia",
+  KR: "Crotone",
+  LC: "Lecco", LE: "Lecce", LI: "Livorno", LO: "Lodi", LT: "Latina", LU: "Lucca",
+  MB: "Monza e della Brianza", MC: "Macerata", ME: "Messina", MI: "Milano", MN: "Mantova", MO: "Modena", MS: "Massa-Carrara", MT: "Matera",
+  NA: "Napoli", NO: "Novara", NU: "Nuoro",
+  OR: "Oristano",
+  PA: "Palermo", PC: "Piacenza", PD: "Padova", PE: "Pescara", PG: "Perugia", PI: "Pisa", PN: "Pordenone", PO: "Prato", PR: "Parma", PT: "Pistoia", PU: "Pesaro e Urbino", PV: "Pavia", PZ: "Potenza",
+  RA: "Ravenna", RC: "Reggio Calabria", RE: "Reggio Emilia", RG: "Ragusa", RI: "Rieti", RM: "Roma", RN: "Rimini", RO: "Rovigo",
+  SA: "Salerno", SI: "Siena", SO: "Sondrio", SP: "La Spezia", SR: "Siracusa", SS: "Sassari", SU: "Sud Sardegna", SV: "Savona",
+  TA: "Taranto", TE: "Teramo", TN: "Trento", TO: "Torino", TP: "Trapani", TR: "Terni", TS: "Trieste", TV: "Treviso",
+  UD: "Udine",
+  VA: "Varese", VB: "Verbano-Cusio-Ossola", VC: "Vercelli", VE: "Venezia", VI: "Vicenza", VR: "Verona", VT: "Viterbo", VV: "Vibo Valentia",
+};
+
+const PROVINCE_REGION = new Map<string, ItalyRegionSlug>();
+for (const region of ISTAT_REGIONS) {
+  for (const code of region.provinces) PROVINCE_REGION.set(code, region.slug);
+}
+
+export const isProvinceCode = (v: unknown): v is string => typeof v === "string" && PROVINCE_REGION.has(v.toUpperCase());
+
+export function provinceName(code: string): string {
+  return PROVINCE_LABEL[code.toUpperCase()] ?? code.toUpperCase();
+}
+
+export function regionSlugForProvince(code: string): ItalyRegionSlug | null {
+  return PROVINCE_REGION.get(code.toUpperCase()) ?? null;
+}
+
+export function provincesFor(slug: string): string[] {
+  return istatRegion(slug)?.provinces ?? [];
+}

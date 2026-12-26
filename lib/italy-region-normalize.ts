@@ -3,9 +3,12 @@
  * and the five CTRL target sectors. Pure functions: no DB, safe for tests and the browser.
  */
 import {
-  ISTAT_REGIONS, isCoverageSector, isIstatSector, isItalyRegionSlug, regionName,
+  ISTAT_REGIONS, isCoverageSector, isIstatSector, isItalyRegionSlug, isProvinceCode, provinceName, regionName,
   type CoverageSector, type IstatSector, type ItalyRegionSlug,
 } from "@/lib/italy-geo";
+
+/** Query value for leads that cannot be placed in any of the 20 ISTAT regions. */
+export const UNASSIGNED_REGION = "unassigned";
 
 export type LeadPlace = {
   region?: string | null;
@@ -180,12 +183,13 @@ function slugFromProvince(code: string): ItalyRegionSlug | null {
   return PROVINCE_TO_SLUG.get(code.toUpperCase()) ?? null;
 }
 
-function slugFromCap(cap: string): ItalyRegionSlug | null {
+function provinceFromCap(cap: string): string | null {
   if (!/^\d{5}$/.test(cap)) return null;
-  const five = CAP3_PROVINCE[cap];
-  const three = CAP3_PROVINCE[cap.slice(0, 3)];
-  const two = CAP2_PROVINCE[cap.slice(0, 2)];
-  const prov = five ?? three ?? two;
+  return CAP3_PROVINCE[cap] ?? CAP3_PROVINCE[cap.slice(0, 3)] ?? CAP2_PROVINCE[cap.slice(0, 2)] ?? null;
+}
+
+function slugFromCap(cap: string): ItalyRegionSlug | null {
+  const prov = provinceFromCap(cap);
   return prov ? slugFromProvince(prov) : null;
 }
 
@@ -193,12 +197,22 @@ function extractCaps(text: string): string[] {
   return [...text.matchAll(/\b(\d{5})\b/g)].map((m) => m[1]!);
 }
 
-function matchProvinceCode(raw: string): ItalyRegionSlug | null {
+function provinceCodeOf(raw: string): string | null {
   const trimmed = raw.trim();
-  if (/^[A-Za-z]{2}$/.test(trimmed)) return slugFromProvince(trimmed);
+  if (/^[A-Za-z]{2}$/.test(trimmed) && PROVINCE_TO_SLUG.has(trimmed.toUpperCase())) return trimmed.toUpperCase();
   const folded = fold(raw);
-  if (/^[a-z]{2}$/.test(folded) && PROVINCE_TO_SLUG.has(folded.toUpperCase())) return slugFromProvince(folded);
+  if (/^[a-z]{2}$/.test(folded) && PROVINCE_TO_SLUG.has(folded.toUpperCase())) return folded.toUpperCase();
   return null;
+}
+
+function matchProvinceCode(raw: string): ItalyRegionSlug | null {
+  const code = provinceCodeOf(raw);
+  return code ? slugFromProvince(code) : null;
+}
+
+function provinceNameOf(raw: string): string | null {
+  const key = fold(raw);
+  return PROVINCE_NAME[key] ?? CITY_TO_PROVINCE[key] ?? null;
 }
 
 function matchRegionName(raw: string): ItalyRegionSlug | null {
@@ -210,9 +224,28 @@ function matchRegionName(raw: string): ItalyRegionSlug | null {
 }
 
 function matchProvinceName(raw: string): ItalyRegionSlug | null {
-  const key = fold(raw);
-  const code = PROVINCE_NAME[key] ?? CITY_TO_PROVINCE[key];
+  const code = provinceNameOf(raw);
   return code ? slugFromProvince(code) : null;
+}
+
+function scanProvince(raw: string): string | null {
+  const key = fold(raw);
+  if (!key) return null;
+  for (const cap of extractCaps(raw)) {
+    const code = provinceFromCap(cap);
+    if (code) return code;
+  }
+  for (const city of CITY_KEYS) {
+    if (city.length < 4 && key !== city) continue;
+    if (key === city || key.includes(` ${city} `) || key.startsWith(`${city} `) || key.endsWith(` ${city}`)) {
+      return CITY_TO_PROVINCE[city]!;
+    }
+  }
+  const upperTokens = raw.split(/[^A-Za-z]+/).filter((t) => t.length === 2 && t === t.toUpperCase());
+  for (const token of upperTokens) {
+    if (PROVINCE_TO_SLUG.has(token)) return token;
+  }
+  return null;
 }
 
 function scanText(raw: string): ItalyRegionSlug | null {
@@ -227,18 +260,8 @@ function scanText(raw: string): ItalyRegionSlug | null {
       return REGION_ALIAS[name]!;
     }
   }
-  for (const city of CITY_KEYS) {
-    if (city.length < 4 && key !== city) continue;
-    if (key === city || key.includes(` ${city} `) || key.startsWith(`${city} `) || key.endsWith(` ${city}`)) {
-      return slugFromProvince(CITY_TO_PROVINCE[city]!);
-    }
-  }
-  const upperTokens = raw.split(/[^A-Za-z]+/).filter((t) => t.length === 2 && t === t.toUpperCase());
-  for (const token of upperTokens) {
-    const slug = slugFromProvince(token);
-    if (slug) return slug;
-  }
-  return null;
+  const province = scanProvince(raw);
+  return province ? slugFromProvince(province) : null;
 }
 
 function isItaly(country: string | null | undefined): boolean {
@@ -267,16 +290,56 @@ export function normalizeItalyRegion(place: LeadPlace): ItalyRegionSlug | null {
   return null;
 }
 
+/** Official 2-letter province, or null when the lead cannot be placed that finely. */
+export function normalizeItalyProvince(place: LeadPlace): string | null {
+  if (!isItaly(place.country)) return null;
+  const region = place.region?.trim() ?? "";
+  const city = place.city?.trim() ?? "";
+  const address = place.address?.trim() ?? "";
+
+  if (region) {
+    const hit = provinceCodeOf(region) ?? provinceNameOf(region) ?? scanProvince(region);
+    if (hit) return hit;
+  }
+  if (city) {
+    const hit = provinceCodeOf(city) ?? provinceNameOf(city) ?? scanProvince(city);
+    if (hit) return hit;
+  }
+  if (address) {
+    const hit = scanProvince(address);
+    if (hit) return hit;
+  }
+  return null;
+}
+
+export function isUnassignedRegionFilter(value: string): boolean {
+  const key = fold(value);
+  return key === UNASSIGNED_REGION || key === "senza" || key === "senza regione" || key === "unmapped";
+}
+
+export function resolveProvinceFilter(value: string): string | null {
+  const raw = value.trim();
+  if (!raw) return null;
+  if (isProvinceCode(raw)) return raw.toUpperCase();
+  return provinceNameOf(raw);
+}
+
 /** Resolve a Rubrica/Pipeline `regione` query value to an ISTAT slug when possible. */
 export function resolveRegionFilter(value: string): ItalyRegionSlug | null {
   const raw = value.trim();
-  if (!raw) return null;
+  if (!raw || isUnassignedRegionFilter(raw)) return null;
   return matchRegionName(raw) ?? matchProvinceCode(raw) ?? matchProvinceName(raw) ?? normalizeItalyRegion({ region: raw });
 }
 
 export function regionFilterLabel(value: string): string {
+  if (isUnassignedRegionFilter(value)) return "Senza regione";
   const slug = resolveRegionFilter(value);
   return slug ? regionName(slug) : value;
+}
+
+export function provinceFilterLabel(value: string): string {
+  const code = resolveProvinceFilter(value);
+  return code ? `${code} · ${provinceName(code)}` : value;
 }
 
 const SECTOR_WORDS: Record<IstatSector, string[]> = {
@@ -381,6 +444,10 @@ export function formatSharePct(part: number, total: number): string {
 
 export function formatInt(n: number): string {
   return n.toLocaleString("it-IT");
+}
+
+export function formatEuro(n: number): string {
+  return n.toLocaleString("it-IT", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
 }
 
 export function leadMatchesRegion(place: LeadPlace, slug: ItalyRegionSlug): boolean {

@@ -16,6 +16,8 @@ import { RADAR_LAYOUT, RubricaToolbar } from "@/components/admin/crm/rubrica-too
 import { requireSection } from "@/lib/admin";
 import { countContacts, crmOwners, facets, listContacts, listDrafts, radarStats, type Contact, type ContactFilter } from "@/lib/crm";
 import { isStage, SOURCE_LABEL } from "@/lib/crm-core";
+import { regionName, SECTOR_LABEL } from "@/lib/italy-geo";
+import { regionFilterLabel, resolveRegionFilter, resolveSectorFilter } from "@/lib/italy-region-normalize";
 import {
   contactMailHref, CRM_HOME, PANEL_TABS, parseRadarQuery, PRIO_RANGE, RADAR, radarSearch, RUBRICA, RUBRICA_PAGE_SIZE, RUBRICA_SORTS,
   type PanelTab, type RadarQuery, type RubricaSort,
@@ -90,7 +92,8 @@ async function Body({ searchParams }: { searchParams: Promise<SP> }) {
   const today = romeToday();
   const filter: ContactFilter = {
     source: "radar", q: query.q || undefined, stage: isStage(query.fase) ? query.fase : undefined, type: query.categoria || undefined,
-    city: query.citta || undefined, archived: query.archivio, owner: query.resp === "me" ? me.id : query.resp || undefined, ...scoreBand(query.prio),
+    city: query.citta || undefined, region: query.regione || undefined, province: query.provincia || undefined, archived: query.archivio, owner: query.resp === "me" ? me.id : query.resp || undefined, ...scoreBand(query.prio),
+    sector: resolveSectorFilter(query.settore) ?? undefined,
     ...(query.iris === "si" ? { iris: "any" as const } : query.iris ? { iris: query.iris } : {}),
   };
   const pageOf = (p: number) => listContacts({ ...filter, sort: query.ordina, dir: query.dir, limit: RUBRICA_PAGE_SIZE, offset: (p - 1) * RUBRICA_PAGE_SIZE });
@@ -121,7 +124,12 @@ async function Body({ searchParams }: { searchParams: Promise<SP> }) {
     };
   });
   const from = total ? (page - 1) * RUBRICA_PAGE_SIZE + 1 : 0;
-  const filtered = Boolean(filter.q || filter.stage || filter.type || filter.city || filter.owner || filter.archived || query.prio || query.iris);
+  const filtered = Boolean(filter.q || filter.stage || filter.type || filter.city || filter.region || filter.province || filter.sector || filter.owner || filter.archived || query.prio || query.iris);
+  const irisZone = typeof sp.zona === "string" ? sp.zona.trim().slice(0, 120) : (resolveRegionFilter(query.regione) ? regionName(resolveRegionFilter(query.regione)!) : "");
+  const irisSector = resolveSectorFilter(query.settore);
+  const irisPrefill = irisZone || (irisSector && irisSector !== "tutti")
+    ? { zone: irisZone, sectors: irisSector && irisSector !== "tutti" ? [SECTOR_LABEL[irisSector]] : [] }
+    : null;
   const listKey = radarSearch(view, { c: "", tab: "analisi" });
   const canSend = canAccess(me, "email");
   const panelLinks = {
@@ -149,7 +157,7 @@ async function Body({ searchParams }: { searchParams: Promise<SP> }) {
               <div className="rb-head-actions rd-head-actions">
                 <span className="crm-import rb-import"><ImportDialog /></span>
                 <PasteResultDialog />
-                <IrisRequestDialog notice={notice} />
+                <IrisRequestDialog notice={notice} prefill={irisPrefill} autoOpen={sp.chiedi === "1"} />
               </div>
             ) : null}
           </div>
@@ -180,6 +188,13 @@ async function Body({ searchParams }: { searchParams: Promise<SP> }) {
           <Link href={`${CRM_HOME}/pipeline` as Route} className="crm-kpi" data-tone="ok" title="Prospect in fase Call o Preventivo"><CrmIcon d={I.funnel} /><span className="crm-kpi-num">{stats.inDeal}</span><span className="crm-kpi-label">In trattativa</span></Link>
         </section>
 
+        {(query.regione || query.provincia || query.settore) ? (
+          <p className="rb-chips" aria-label="Filtri attivi">
+            {query.regione ? <Link className="rb-chip" href={href({ regione: "" }) as Route} scroll={false}><span>Regione</span><b>{regionFilterLabel(query.regione)}</b></Link> : null}
+            {query.provincia ? <Link className="rb-chip" href={href({ provincia: "" }) as Route} scroll={false}><span>Provincia</span><b>{query.provincia.toUpperCase()}</b></Link> : null}
+            {query.settore ? <Link className="rb-chip" href={href({ settore: "" }) as Route} scroll={false}><span>Settore</span><b>{SECTOR_LABEL[resolveSectorFilter(query.settore) ?? "tutti"]}</b></Link> : null}
+          </p>
+        ) : null}
         <RubricaToolbar query={view} types={f.types} cities={f.cities} owners={owners} userId={me.id} layout={RADAR_LAYOUT} />
 
         {rows.length ? (

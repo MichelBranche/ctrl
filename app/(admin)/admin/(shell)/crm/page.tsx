@@ -24,6 +24,7 @@ import { kpiSeries, liveKpiCounts, recordOggiKpis, type SparkPoint } from "@/lib
 import { CRM_HOME, followUpScope, PIPELINE, RUBRICA } from "@/lib/crm-nav";
 import { listActivities } from "@/lib/crm-activity";
 import { crmCoverageAll } from "@/lib/crm-coverage";
+import { campaignFocusFor, listCampaignFocus } from "@/lib/crm-campaign";
 import { isFounder } from "@/lib/team-types";
 
 type SP = Record<string, string | string[] | undefined>;
@@ -206,6 +207,7 @@ async function Body({ searchParams }: { searchParams: Promise<SP> }) {
     ]),
     crmCoverageAll().catch(() => null),
   ]);
+  const campaigns = coverage ? campaignFocusFor(await listCampaignFocus().catch(() => []), coverage) : [];
   const [contactsLine, assignedLine, dealsLine, todoLine] = series;
   const feed = events.map((e) => ({ e, d: describe(e) })).filter((x) => x.d);
   const bucketOf = (day: string): Bucket => (day.slice(0, 10) < today ? "ritardo" : day.slice(0, 10) === today ? "oggi" : "domani");
@@ -346,7 +348,7 @@ async function Body({ searchParams }: { searchParams: Promise<SP> }) {
               hrefs={Object.fromEntries(STAGES.map((st) => [st, `${RUBRICA}?fase=${st}`])) as Record<Stage, string>} />
           </section>
 
-          {coverage ? <ItalyCoverageMap data={coverage} /> : null}
+          {coverage ? <ItalyCoverageMap data={coverage} campaigns={campaigns} founder={founder} /> : null}
 
           <div className="og-grid" data-layout={shown.length === 0 ? "empty" : shown.length < 10 ? "stack" : "split"}>
             <section className="og-list" aria-labelledby="og-list-h">
