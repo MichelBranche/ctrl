@@ -12,7 +12,7 @@ import { pathToFileURL } from "node:url";
 const root = pathToFileURL(process.cwd() + "/").href;
 registerHooks({
   resolve(spec, ctx, next) {
-    if (spec.startsWith("@/")) return next(new URL(spec.slice(2) + ".ts", root).href, ctx);
+    if (spec.startsWith("@/")) { const rel = spec.slice(2); return next(new URL(/\.[a-z0-9]+$/i.test(rel) ? rel : rel + ".ts", root).href, ctx); }
     return next(spec, ctx);
   },
 });

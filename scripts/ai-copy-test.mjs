@@ -15,7 +15,7 @@ registerHooks({
     if (spec === "server-only") return { url: "data:text/javascript,", shortCircuit: true };
     const parent = ctx.parentURL ?? "";
     if (parent.includes("/node_modules/")) return next(spec, ctx);
-    if (spec.startsWith("@/")) return next(new URL(spec.slice(2) + ".ts", root).href, ctx);
+    if (spec.startsWith("@/")) { const rel = spec.slice(2); return next(new URL(/\.[a-z0-9]+$/i.test(rel) ? rel : rel + ".ts", root).href, ctx); }
     if ((spec.startsWith("./") || spec.startsWith("../")) && !/\.[a-z]+$/i.test(spec)) return next(`${spec}.ts`, ctx);
     return next(spec, ctx);
   },
