@@ -55,7 +55,7 @@ export const RUBRICA_VIEWS = ["lista", "griglia"] as const;
 export type RubricaLayout = (typeof RUBRICA_VIEWS)[number];
 
 export type RubricaQuery = {
-  q: string; fase: string; categoria: string; citta: string; regione: string; stato: string; fonte: string; resp: string; archivio: boolean;
+  q: string; fase: string; categoria: string; settore: string; citta: string; regione: string; stato: string; fonte: string; resp: string; archivio: boolean;
   ordina: RubricaSort; dir: "asc" | "desc"; p: number; c: string; tab: PanelTab;
   seg: RubricaSegment; vista: RubricaLayout;
 };
@@ -77,7 +77,7 @@ export function parseRubricaQuery(sp: Raw): RubricaQuery {
   const seg = read(sp, "seg");
   const vista = read(sp, "vista");
   return {
-    q: read(sp, "q"), fase: read(sp, "fase"), categoria: read(sp, "categoria"), citta: read(sp, "citta"), regione: read(sp, "regione"), stato: read(sp, "stato"), fonte: read(sp, "fonte"),
+    q: read(sp, "q"), fase: read(sp, "fase"), categoria: read(sp, "categoria"), settore: read(sp, "settore"), citta: read(sp, "citta"), regione: read(sp, "regione"), stato: read(sp, "stato"), fonte: read(sp, "fonte"),
     resp: RESP_RE.test(read(sp, "resp")) ? read(sp, "resp") : "", archivio: read(sp, "archivio") === "1",
     ordina: sort, dir: dir === "asc" || dir === "desc" ? dir : sort === "nome" || sort === "citta" || sort === "azione" ? "asc" : "desc",
     p: Number.isFinite(page) && page > 1 ? Math.min(page, 10_000) : 1,
@@ -92,7 +92,7 @@ export function parseRubricaQuery(sp: Raw): RubricaQuery {
 export function rubricaSearch(q: RubricaQuery, patch: Partial<RubricaQuery> = {}): string {
   const v = { ...q, ...patch };
   const out = new URLSearchParams();
-  for (const k of ["q", "fase", "categoria", "citta", "regione", "stato", "fonte", "resp"] as const) if (v[k]) out.set(k, v[k]);
+  for (const k of ["q", "fase", "categoria", "settore", "citta", "regione", "stato", "fonte", "resp"] as const) if (v[k]) out.set(k, v[k]);
   if (v.seg !== "tutti") out.set("seg", v.seg);
   if (v.vista !== "lista") out.set("vista", v.vista);
   if (v.archivio) out.set("archivio", "1");
@@ -108,7 +108,7 @@ export function rubricaSearch(q: RubricaQuery, patch: Partial<RubricaQuery> = {}
  * Saved views keep only filter metadata: never the free-text search (it can hold names or emails), the open contact
  * or the page. Stored per user in the browser.
  */
-export const SAVED_VIEW_KEYS = ["fase", "categoria", "citta", "regione", "stato", "fonte", "resp", "archivio", "ordina", "dir"] as const;
+export const SAVED_VIEW_KEYS = ["fase", "categoria", "settore", "citta", "regione", "stato", "fonte", "resp", "archivio", "ordina", "dir"] as const;
 export function savedViewParams(search: string): string {
   const src = new URLSearchParams(search);
   const out = new URLSearchParams();

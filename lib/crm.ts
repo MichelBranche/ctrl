@@ -6,6 +6,9 @@ import { ensureAuditSchema, ensureCrmSchema } from "@/lib/migrate";
 import { normalizePhone } from "@/lib/contact-inquiry";
 import { dedupeKeys, hasKeys, isSource, isStage, STAGES, type DraftStatus, type IngestContact, type Source, type Stage } from "@/lib/crm-core";
 import { KIND_SQL, type ContactKind } from "@/lib/crm-kind";
+import { matchingContactIds } from "@/lib/crm-coverage";
+import { isCoverageSector, type CoverageSector } from "@/lib/italy-geo";
+import { resolveRegionFilter, resolveSectorFilter } from "@/lib/italy-region-normalize";
 import { canAccess, type Perms } from "@/lib/team-types";
 
 export type Contact = {
@@ -216,6 +219,10 @@ export type ContactFilter = {
   scoreMin?: number; scoreMax?: number; noScore?: boolean;
   /** "any" = created from an Iris request; a request id = that request only. */
   iris?: "any" | string;
+  /** Target sector slug (`hospitality`, `ristorazione`, …). Matched after category normalization. */
+  sector?: CoverageSector | string;
+  /** Restrict to these ids after region/sector normalization. */
+  ids?: string[];
 };
 const STAGE_ORDER = `CASE c.stage ${STAGES.map((st, i) => `WHEN '${st}' THEN ${i}`).join(" ")} END`;
 const SORT_SQL: Record<ContactSort, string> = {
@@ -231,6 +238,10 @@ function contactWhere(f: ContactFilter): { where: string; args: InValue[] } {
   if (f.city) { where.push("c.city = ? COLLATE NOCASE"); args.push(f.city); }
   if (f.region) { where.push("c.region = ? COLLATE NOCASE"); args.push(f.region); }
   if (f.country) { where.push("c.country = ? COLLATE NOCASE"); args.push(f.country); }
+  if (f.ids) {
+    if (!f.ids.length) where.push("0");
+    else { where.push(`c.id IN (${f.ids.map(() => "?").join(",")})`); args.push(...f.ids); }
+  }
   if (f.q) {
     const like = `%${f.q.replace(/[%_\\]/g, (m) => `\\${m}`)}%`;
     where.push("(c.business_name LIKE ? ESCAPE '\\' OR c.contact_name LIKE ? ESCAPE '\\' OR c.email LIKE ? ESCAPE '\\' OR c.phone LIKE ? ESCAPE '\\' OR c.website LIKE ? ESCAPE '\\' OR c.city LIKE ? ESCAPE '\\' OR c.region LIKE ? ESCAPE '\\' OR c.country LIKE ? ESCAPE '\\')");
@@ -245,11 +256,24 @@ function contactWhere(f: ContactFilter): { where: string; args: InValue[] } {
   else if (f.iris) { where.push("c.iris_request_id = ?"); args.push(f.iris); }
   return { where: where.join(" AND "), args };
 }
+/** Turn a region name/slug or a target sector into an id list, so filters follow the same normalization as the map. */
+async function withDerivedFilters(f: ContactFilter): Promise<ContactFilter> {
+  const slug = f.region ? resolveRegionFilter(f.region) : null;
+  const sectorRaw = f.sector ? resolveSectorFilter(String(f.sector)) : null;
+  const sector = sectorRaw && sectorRaw !== "tutti" && isCoverageSector(sectorRaw) ? sectorRaw : null;
+  if (!slug && !sector) return f;
+  const ids = await matchingContactIds({
+    regionSlug: slug, exactRegion: slug ? null : f.region, sector, archived: f.archived,
+  });
+  return { ...f, region: slug ? undefined : f.region, ids: ids ?? undefined };
+}
+
 export async function listContacts(f: ContactFilter = {}): Promise<Contact[]> {
   await ensureCrmSchema();
-  const { where, args } = contactWhere(f);
-  const order = `${SORT_SQL[f.sort ?? "aggiornato"]} ${f.dir === "asc" ? "ASC" : "DESC"}, c.id`;
-  const res = await db().execute({ sql: `SELECT ${COLS} ${FROM} WHERE ${where} ORDER BY ${order} LIMIT ? OFFSET ?`, args: [...args, f.limit ?? 500, f.offset ?? 0] });
+  const filter = await withDerivedFilters(f);
+  const { where, args } = contactWhere(filter);
+  const order = `${SORT_SQL[filter.sort ?? "aggiornato"]} ${filter.dir === "asc" ? "ASC" : "DESC"}, c.id`;
+  const res = await db().execute({ sql: `SELECT ${COLS} ${FROM} WHERE ${where} ORDER BY ${order} LIMIT ? OFFSET ?`, args: [...args, filter.limit ?? 500, filter.offset ?? 0] });
   return res.rows.map((r) => toContact(r as Record<string, unknown>));
 }
 export type ContactTouch = { at: string; name: string | null };
@@ -301,7 +325,7 @@ export async function contactTouches(ids: string[]): Promise<Map<string, Contact
 
 export async function countContacts(f: ContactFilter = {}): Promise<number> {
   await ensureCrmSchema();
-  const { where, args } = contactWhere(f);
+  const { where, args } = contactWhere(await withDerivedFilters(f));
   const r = await db().execute({ sql: `SELECT COUNT(*) AS n FROM crm_contacts c WHERE ${where}`, args });
   return Number(r.rows[0]?.n ?? 0);
 }
@@ -309,7 +333,7 @@ export async function countContacts(f: ContactFilter = {}): Promise<number> {
 /** Contacts per stage for the same filter (read-only). Stages with no rows come back as 0. */
 export async function stageCounts(f: ContactFilter = {}): Promise<Record<Stage, number>> {
   await ensureCrmSchema();
-  const { where, args } = contactWhere({ ...f, stage: undefined });
+  const { where, args } = contactWhere({ ...(await withDerivedFilters(f)), stage: undefined });
   const r = await db().execute({ sql: `SELECT c.stage AS stage, COUNT(*) AS n FROM crm_contacts c WHERE ${where} GROUP BY c.stage`, args });
   const out = Object.fromEntries(STAGES.map((s) => [s, 0])) as Record<Stage, number>;
   for (const row of r.rows) if (isStage(row.stage)) out[row.stage] = Number(row.n ?? 0);

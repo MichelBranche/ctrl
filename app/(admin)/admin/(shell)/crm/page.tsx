@@ -3,6 +3,7 @@ import "@/components/ds/crm.css";
 import "@/components/ds/status.css";
 import "@/components/ds/rubrica.css";
 import "@/components/ds/oggi.css";
+import "@/components/ds/italy-map.css";
 import { Suspense } from "react";
 import Link from "next/link";
 import type { Route } from "next";
@@ -12,6 +13,7 @@ import { FollowUpDone, KeyShortcut, NewContactShortcut } from "@/components/admi
 import { addDays, ScopeSwitch } from "@/components/admin/crm/follow-ups";
 import { LeavingRow, RollValue } from "@/components/admin/crm/oggi-motion";
 import { SnoozeMenu, type SnoozeOption } from "@/components/admin/crm/oggi-snooze";
+import { ItalyCoverageMap } from "@/components/admin/crm/italy-map";
 import { RubricaStages } from "@/components/admin/crm/rubrica-stages";
 import { PopDismiss } from "@/components/admin/crm/rubrica-tools";
 import { DueChip, ScoreMeter, StageBadge, ToneAvatar, toneOf } from "@/components/ds/status";
@@ -21,6 +23,7 @@ import { ACTIVITY_KIND_LABEL, SOURCE_LABEL, STAGES, STAGE_LABEL, type ActivityKi
 import { kpiSeries, liveKpiCounts, recordOggiKpis, type SparkPoint } from "@/lib/crm-kpi";
 import { CRM_HOME, followUpScope, PIPELINE, RUBRICA } from "@/lib/crm-nav";
 import { listActivities } from "@/lib/crm-activity";
+import { crmCoverageAll } from "@/lib/crm-coverage";
 import { isFounder } from "@/lib/team-types";
 
 type SP = Record<string, string | string[] | undefined>;
@@ -195,12 +198,13 @@ async function Body({ searchParams }: { searchParams: Promise<SP> }) {
   const tomorrow = addDays(today, 1);
   const viewer = { id: me.id, founder };
   const kpi = await recordOggiKpis().catch(() => liveKpiCounts(today));
-  const [ov, due, events, priority, unassigned, openActs, series] = await Promise.all([
+  const [ov, due, events, priority, unassigned, openActs, series, coverage] = await Promise.all([
     crmOverview(), dueActions(scope === "team" ? null : me.id, today, tomorrow), recentCrmEvents(6).catch(() => []), priorityContacts(3), unassignedContacts(6),
     listActivities({ scope, stato: "aperte", until: tomorrow }, viewer),
     Promise.all([
       kpiSeries("contacts_total", today), kpiSeries("assigned", today), kpiSeries("opportunities_active", today), kpiSeries("todo_due", today),
     ]),
+    crmCoverageAll().catch(() => null),
   ]);
   const [contactsLine, assignedLine, dealsLine, todoLine] = series;
   const feed = events.map((e) => ({ e, d: describe(e) })).filter((x) => x.d);
@@ -341,6 +345,8 @@ async function Body({ searchParams }: { searchParams: Promise<SP> }) {
             <RubricaStages counts={ov.byStage} total={stageTotal} active={null}
               hrefs={Object.fromEntries(STAGES.map((st) => [st, `${RUBRICA}?fase=${st}`])) as Record<Stage, string>} />
           </section>
+
+          {coverage ? <ItalyCoverageMap data={coverage} /> : null}
 
           <div className="og-grid" data-layout={shown.length === 0 ? "empty" : shown.length < 10 ? "stack" : "split"}>
             <section className="og-list" aria-labelledby="og-list-h">

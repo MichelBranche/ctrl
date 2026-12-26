@@ -25,7 +25,7 @@ registerHooks({
     if (spec === "next/headers") return { url: "data:text/javascript,export async function headers(){return new Headers()}export async function cookies(){return{get(){},set(){},delete(){}}}", shortCircuit: true };
     if (spec === "next/server") return { url: "data:text/javascript,export function after(f){return typeof f==='function'?f():f}", shortCircuit: true };
     if (spec === "next/cache") return { url: "data:text/javascript,export const cacheLife=()=>{},cacheTag=()=>{},revalidatePath=()=>{},revalidateTag=()=>{},updateTag=()=>{}", shortCircuit: true };
-    if (spec.startsWith("@/")) return next(new URL(spec.slice(2) + ".ts", root).href, ctx);
+    if (spec.startsWith("@/")) { const rel = spec.slice(2); return next(new URL(/\.[a-z0-9]+$/i.test(rel) ? rel : rel + ".ts", root).href, ctx); }
     return next(spec, ctx);
   },
 });

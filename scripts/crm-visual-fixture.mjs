@@ -24,7 +24,7 @@ const root = pathToFileURL(process.cwd() + "/").href;
 registerHooks({
   resolve(spec, ctx, next) {
     if (spec === "server-only") return { url: "data:text/javascript,", shortCircuit: true };
-    if (spec.startsWith("@/")) return next(new URL(spec.slice(2) + ".ts", root).href, ctx);
+    if (spec.startsWith("@/")) { const rel = spec.slice(2); return next(new URL(/\.[a-z0-9]+$/i.test(rel) ? rel : rel + ".ts", root).href, ctx); }
     return next(spec, ctx);
   },
 });
@@ -122,6 +122,24 @@ if (who !== "empty" && !(await run("SELECT 1 FROM crm_contacts LIMIT 1")).rows.l
   await run(`INSERT INTO crm_contacts (id, business_name, type, city, region, source, stage, created_at, updated_at)
     VALUES ('00000000-0000-4000-8000-000000000202', 'Agriturismo senza punteggio (QA)', 'Agriturismo', 'Treiso', 'CN', 'radar', 'nuovo', ?, ?)`, [ago(3), ago(3)]);
   await run("INSERT INTO crm_notes (id, contact_id, user_id, body, created_at) VALUES ('n-qa-1', '00000000-0000-4000-8000-000000000100', 'qa-michel', 'Prima chiamata: interessati a rifare il sito prima della vendemmia. (dato fixture QA)', ?)", [ago(28)]);
+  // Extra fictional leads so the Italy coverage map has more than one region and sector.
+  const extra = [
+    ["00000000-0000-4000-8000-000000000301", "Trattoria del Porto (QA)", "Ristorazione", "Genova", "Liguria", "contattato"],
+    ["00000000-0000-4000-8000-000000000302", "Hotel Laguna (QA)", "Hotel", "Venezia", "Veneto", "call"],
+    ["00000000-0000-4000-8000-000000000303", "Impresa Edile Conti (QA)", "Edilizia", "Bologna", "Emilia-Romagna", "nuovo"],
+    ["00000000-0000-4000-8000-000000000304", "Studio Associato Neri (QA)", "Studio legale", "Firenze", "Toscana", "preventivo"],
+    ["00000000-0000-4000-8000-000000000305", "Boutique Condotti (QA)", "Abbigliamento", "Roma", "Lazio", "contattato"],
+    ["00000000-0000-4000-8000-000000000306", "Pizzeria Vesuvio (QA)", "Ristorazione", "Napoli", "Campania", "nuovo"],
+    ["00000000-0000-4000-8000-000000000307", "Hotel dei Trulli (QA)", "Hotel", "Bari", "Puglia", "call"],
+    ["00000000-0000-4000-8000-000000000308", "Ferramenta Etna (QA)", "Ferramenta", "Catania", "Sicilia", "nuovo"],
+    ["00000000-0000-4000-8000-000000000309", "Agriturismo Gallura (QA)", "Agriturismo", "Sassari", "Sardegna", "contattato"],
+    ["00000000-0000-4000-8000-000000000310", "Studio Dentistico Dora (QA)", "Medicale", "Aosta", "AO", "vinto"],
+  ];
+  for (const [id, name, type, city, region, stage] of extra) {
+    await run(`INSERT INTO crm_contacts (id, business_name, type, email, city, region, source, stage, created_at, updated_at)
+      VALUES (?, ?, ?, ?, ?, ?, 'manuale', ?, ?, ?)`,
+      [id, name, type, `${id.slice(-3)}@example.test`, city, region, stage, ago(12), ago(4)]);
+  }
 }
 
 const id = { commerciale: "qa-giulia", pm: "qa-pm", posta: "qa-posta", vendite: "qa-vendite" }[who] ?? "qa-michel";

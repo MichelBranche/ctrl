@@ -1,0 +1,487 @@
+{
+  "metadata": {
+    "source": "ISTAT — Registro Statistico delle Imprese Attive (ASIA-Imprese, nuova definizione statistica Reg. CEE 696/93)",
+    "year": 2024,
+    "datasetId": "8_277_DF_DICA_ASIAUE1P_ENT_4",
+    "indicator": "AENTN_ENT (Numero di imprese attive)",
+    "url": "https://esploradati.istat.it/SDMXWS/rest/data/8_277_DF_DICA_ASIAUE1P_ENT_4/A.IT+ITC1+ITC2+ITC3+ITC4+ITDA+ITD1+ITD2+ITD3+ITD4+ITD5+ITE1+ITE2+ITE3+ITE4+ITF1+ITF2+ITF3+ITF4+ITF5+ITF6+ITG1+ITG2.AENTN_ENT.0010+55+56+I+F+G+M+N.TOTAL.TOT.9.TOTAL.TOTAL?startPeriod=2024&endPeriod=2024",
+    "retrievedAt": "2026-12-26",
+    "notes": "Tutti i dati sono interi ufficiali ISTAT ASIA 2024 (industria e servizi, escluse agricoltura e PA). Trentino-Alto Adige (ITDA) corrisponde esattamente alla somma delle Province Autonome di Bolzano (ITD1) e Trento (ITD2). La somma delle 20 regioni coincide esattamente con il totale nazionale Italia (IT) su tutti i settori.",
+    "atecoMapping": {
+      "totale": {
+        "codes": [
+          "0010"
+        ],
+        "label": "Totale imprese attive (industria e servizi, ATECO 2007 sezioni B–S escluse K64.2 e O)"
+      },
+      "hospitality": {
+        "codes": [
+          "55"
+        ],
+        "label": "Alloggio (divisione ATECO 2007: 55)"
+      },
+      "ristorazione": {
+        "codes": [
+          "56"
+        ],
+        "label": "Attività dei servizi di ristorazione (divisione ATECO 2007: 56)"
+      },
+      "edilizia": {
+        "codes": [
+          "F"
+        ],
+        "label": "Costruzioni (sezione ATECO 2007: F)"
+      },
+      "commercio": {
+        "codes": [
+          "G"
+        ],
+        "label": "Commercio all'ingrosso e al dettaglio; riparazione di autoveicoli e motocicli (sezione ATECO 2007: G)"
+      },
+      "studi_servizi": {
+        "codes": [
+          "M",
+          "N"
+        ],
+        "label": "Attività professionali, scientifiche e tecniche (sezione M) + Noleggio, agenzie di viaggio, servizi di supporto alle imprese (sezione N)"
+      }
+    },
+    "italyTotals": {
+      "totale": 4639890,
+      "hospitality": 66504,
+      "ristorazione": 265624,
+      "edilizia": 532922,
+      "commercio": 969519,
+      "studi_servizi": 1113339
+    }
+  },
+  "regions": [
+    {
+      "code": "01",
+      "nuts2": "ITC1",
+      "slug": "piemonte",
+      "name": "Piemonte",
+      "provinces": [
+        "TO",
+        "VC",
+        "NO",
+        "CN",
+        "AT",
+        "AL",
+        "BI",
+        "VB"
+      ],
+      "businesses": {
+        "totale": 335713,
+        "hospitality": 2344,
+        "ristorazione": 18707,
+        "edilizia": 44251,
+        "commercio": 69043,
+        "studi_servizi": 75011
+      }
+    },
+    {
+      "code": "02",
+      "nuts2": "ITC2",
+      "slug": "valle-daosta",
+      "name": "Valle d'Aosta",
+      "provinces": [
+        "AO"
+      ],
+      "businesses": {
+        "totale": 11424,
+        "hospitality": 675,
+        "ristorazione": 1023,
+        "edilizia": 1923,
+        "commercio": 1581,
+        "studi_servizi": 2403
+      }
+    },
+    {
+      "code": "03",
+      "nuts2": "ITC4",
+      "slug": "lombardia",
+      "name": "Lombardia",
+      "provinces": [
+        "VA",
+        "CO",
+        "SO",
+        "MI",
+        "BG",
+        "BS",
+        "PV",
+        "CR",
+        "MN",
+        "LC",
+        "LO",
+        "MB"
+      ],
+      "businesses": {
+        "totale": 868525,
+        "hospitality": 5632,
+        "ristorazione": 39508,
+        "edilizia": 100258,
+        "commercio": 143416,
+        "studi_servizi": 235247
+      }
+    },
+    {
+      "code": "04",
+      "nuts2": "ITDA",
+      "slug": "trentino-alto-adige",
+      "name": "Trentino-Alto Adige",
+      "provinces": [
+        "BZ",
+        "TN"
+      ],
+      "businesses": {
+        "totale": 90140,
+        "hospitality": 7881,
+        "ristorazione": 5831,
+        "edilizia": 12464,
+        "commercio": 13919,
+        "studi_servizi": 18710
+      }
+    },
+    {
+      "code": "05",
+      "nuts2": "ITD3",
+      "slug": "veneto",
+      "name": "Veneto",
+      "provinces": [
+        "VR",
+        "VI",
+        "BL",
+        "TV",
+        "VE",
+        "PD",
+        "RO"
+      ],
+      "businesses": {
+        "totale": 403348,
+        "hospitality": 4690,
+        "ristorazione": 21982,
+        "edilizia": 49191,
+        "commercio": 77409,
+        "studi_servizi": 91189
+      }
+    },
+    {
+      "code": "06",
+      "nuts2": "ITD4",
+      "slug": "friuli-venezia-giulia",
+      "name": "Friuli-Venezia Giulia",
+      "provinces": [
+        "UD",
+        "GO",
+        "TS",
+        "PN"
+      ],
+      "businesses": {
+        "totale": 85166,
+        "hospitality": 978,
+        "ristorazione": 5767,
+        "edilizia": 10817,
+        "commercio": 15314,
+        "studi_servizi": 19308
+      }
+    },
+    {
+      "code": "07",
+      "nuts2": "ITC3",
+      "slug": "liguria",
+      "name": "Liguria",
+      "provinces": [
+        "IM",
+        "SV",
+        "GE",
+        "SP"
+      ],
+      "businesses": {
+        "totale": 127692,
+        "hospitality": 2531,
+        "ristorazione": 9310,
+        "edilizia": 18371,
+        "commercio": 24809,
+        "studi_servizi": 28580
+      }
+    },
+    {
+      "code": "08",
+      "nuts2": "ITD5",
+      "slug": "emilia-romagna",
+      "name": "Emilia-Romagna",
+      "provinces": [
+        "PC",
+        "PR",
+        "RE",
+        "MO",
+        "BO",
+        "FE",
+        "RA",
+        "FC",
+        "RN"
+      ],
+      "businesses": {
+        "totale": 373461,
+        "hospitality": 4796,
+        "ristorazione": 20316,
+        "edilizia": 47630,
+        "commercio": 69943,
+        "studi_servizi": 85794
+      }
+    },
+    {
+      "code": "09",
+      "nuts2": "ITE1",
+      "slug": "toscana",
+      "name": "Toscana",
+      "provinces": [
+        "MS",
+        "LU",
+        "PT",
+        "FI",
+        "LI",
+        "PI",
+        "AR",
+        "SI",
+        "GR",
+        "PO"
+      ],
+      "businesses": {
+        "totale": 329130,
+        "hospitality": 7183,
+        "ristorazione": 17806,
+        "edilizia": 37609,
+        "commercio": 64125,
+        "studi_servizi": 76244
+      }
+    },
+    {
+      "code": "10",
+      "nuts2": "ITE2",
+      "slug": "umbria",
+      "name": "Umbria",
+      "provinces": [
+        "PG",
+        "TR"
+      ],
+      "businesses": {
+        "totale": 68507,
+        "hospitality": 1353,
+        "ristorazione": 3692,
+        "edilizia": 7657,
+        "commercio": 14480,
+        "studi_servizi": 16345
+      }
+    },
+    {
+      "code": "11",
+      "nuts2": "ITE3",
+      "slug": "marche",
+      "name": "Marche",
+      "provinces": [
+        "PU",
+        "AN",
+        "MC",
+        "AP",
+        "FM"
+      ],
+      "businesses": {
+        "totale": 127243,
+        "hospitality": 1695,
+        "ristorazione": 6902,
+        "edilizia": 14687,
+        "commercio": 26021,
+        "studi_servizi": 28916
+      }
+    },
+    {
+      "code": "12",
+      "nuts2": "ITE4",
+      "slug": "lazio",
+      "name": "Lazio",
+      "provinces": [
+        "VT",
+        "RI",
+        "RM",
+        "LT",
+        "FR"
+      ],
+      "businesses": {
+        "totale": 480323,
+        "hospitality": 5651,
+        "ristorazione": 26322,
+        "edilizia": 47168,
+        "commercio": 90749,
+        "studi_servizi": 133040
+      }
+    },
+    {
+      "code": "13",
+      "nuts2": "ITF1",
+      "slug": "abruzzo",
+      "name": "Abruzzo",
+      "provinces": [
+        "AQ",
+        "TE",
+        "PE",
+        "CH"
+      ],
+      "businesses": {
+        "totale": 101576,
+        "hospitality": 1247,
+        "ristorazione": 6792,
+        "edilizia": 11484,
+        "commercio": 22379,
+        "studi_servizi": 24647
+      }
+    },
+    {
+      "code": "14",
+      "nuts2": "ITF2",
+      "slug": "molise",
+      "name": "Molise",
+      "provinces": [
+        "CB",
+        "IS"
+      ],
+      "businesses": {
+        "totale": 21347,
+        "hospitality": 217,
+        "ristorazione": 1564,
+        "edilizia": 2571,
+        "commercio": 4981,
+        "studi_servizi": 5066
+      }
+    },
+    {
+      "code": "15",
+      "nuts2": "ITF3",
+      "slug": "campania",
+      "name": "Campania",
+      "provinces": [
+        "CE",
+        "BN",
+        "NA",
+        "AV",
+        "SA"
+      ],
+      "businesses": {
+        "totale": 384004,
+        "hospitality": 6163,
+        "ristorazione": 23426,
+        "edilizia": 36343,
+        "commercio": 108059,
+        "studi_servizi": 89302
+      }
+    },
+    {
+      "code": "16",
+      "nuts2": "ITF4",
+      "slug": "puglia",
+      "name": "Puglia",
+      "provinces": [
+        "FG",
+        "BA",
+        "TA",
+        "BR",
+        "LE",
+        "BT"
+      ],
+      "businesses": {
+        "totale": 269395,
+        "hospitality": 4781,
+        "ristorazione": 17752,
+        "edilizia": 30618,
+        "commercio": 73902,
+        "studi_servizi": 58311
+      }
+    },
+    {
+      "code": "17",
+      "nuts2": "ITF5",
+      "slug": "basilicata",
+      "name": "Basilicata",
+      "provinces": [
+        "PZ",
+        "MT"
+      ],
+      "businesses": {
+        "totale": 36456,
+        "hospitality": 537,
+        "ristorazione": 2534,
+        "edilizia": 4213,
+        "commercio": 9435,
+        "studi_servizi": 8554
+      }
+    },
+    {
+      "code": "18",
+      "nuts2": "ITF6",
+      "slug": "calabria",
+      "name": "Calabria",
+      "provinces": [
+        "CS",
+        "CZ",
+        "RC",
+        "KR",
+        "VV"
+      ],
+      "businesses": {
+        "totale": 116778,
+        "hospitality": 1472,
+        "ristorazione": 8696,
+        "edilizia": 11895,
+        "commercio": 33613,
+        "studi_servizi": 26289
+      }
+    },
+    {
+      "code": "19",
+      "nuts2": "ITG1",
+      "slug": "sicilia",
+      "name": "Sicilia",
+      "provinces": [
+        "TP",
+        "PA",
+        "ME",
+        "AG",
+        "CL",
+        "EN",
+        "CT",
+        "RG",
+        "SR"
+      ],
+      "businesses": {
+        "totale": 296574,
+        "hospitality": 4415,
+        "ristorazione": 18665,
+        "edilizia": 29408,
+        "commercio": 80105,
+        "studi_servizi": 65212
+      }
+    },
+    {
+      "code": "20",
+      "nuts2": "ITG2",
+      "slug": "sardegna",
+      "name": "Sardegna",
+      "provinces": [
+        "SS",
+        "NU",
+        "CA",
+        "OR",
+        "SU"
+      ],
+      "businesses": {
+        "totale": 113088,
+        "hospitality": 2263,
+        "ristorazione": 9029,
+        "edilizia": 14364,
+        "commercio": 26236,
+        "studi_servizi": 25171
+      }
+    }
+  ]
+}

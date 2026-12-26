@@ -16,6 +16,8 @@ import { SavedDealViews } from "@/components/admin/crm/saved-deal-views";
 import { requireSection } from "@/lib/admin";
 import { contactTouches, countContacts, crmOwners, facets, getContact, listContacts, type Contact } from "@/lib/crm";
 import { conversionRate, isDealPriority, isSource, isStage, SOURCE_LABEL, STAGES } from "@/lib/crm-core";
+import { ISTAT_REGIONS } from "@/lib/italy-geo";
+import { regionFilterLabel, resolveRegionFilter } from "@/lib/italy-region-normalize";
 import { kpiWeekChange, recordOggiKpis } from "@/lib/crm-kpi";
 import {
   contactMailHref, PANEL_TABS, parsePipelineQuery, PIPELINE, pipelineSearch, type PanelTab, type PipelineQuery,
@@ -80,6 +82,10 @@ async function Body({ searchParams }: { searchParams: Promise<SP> }) {
     countContacts(),
     contactsMode ? facets() : Promise.resolve({ regions: [], countries: [], cities: [], types: [] }),
   ]);
+  const regionOptions = [
+    ...ISTAT_REGIONS.map((r) => r.slug),
+    ...locations.regions.filter((r) => !resolveRegionFilter(r)),
+  ];
   const potentialPct = await kpiWeekChange("potential_value_cents");
   const touches = contactsMode ? await contactTouches(contacts.map((c) => c.id)) : new Map();
   const amounts = contactsMode ? await openDealAmounts(contacts.map((c) => c.id)) : new Map<string, number | null>();
@@ -173,6 +179,13 @@ async function Body({ searchParams }: { searchParams: Promise<SP> }) {
           </div>
         </div>
 
+        {contactsMode && query.regione ? (
+          <p className="rb-chips" aria-label="Filtri attivi">
+            <Link className="rb-chip" href={href({ regione: "" }) as Route} scroll={false} aria-label={`Togli il filtro Regione: ${regionFilterLabel(query.regione)}`}>
+              <span>Regione</span><b>{regionFilterLabel(query.regione)}</b>
+            </Link>
+          </p>
+        ) : null}
         <PipelineSearch action={PIPELINE}>
           <label className="crm-search">
             <CrmIcon d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.3-4.3" />
@@ -196,7 +209,7 @@ async function Body({ searchParams }: { searchParams: Promise<SP> }) {
             ["", "Tutte le fonti"], ["radar", "Radar"], ["sito", "Sito"], ["manuale", "Manuale"],
           ]} href={(fonte) => href({ fonte })} />
           {contactsMode ? <Filter label="Città" current={query.citta || "Tutte"} options={[["", "Tutte le città"], ...locations.cities.map((c) => [c, c] as [string, string])]} href={(citta) => href({ citta })} /> : null}
-          {contactsMode ? <Filter label="Regione" current={query.regione || "Tutte"} options={[["", "Tutte le regioni"], ...locations.regions.map((r) => [r, r] as [string, string])]} href={(regione) => href({ regione })} /> : null}
+          {contactsMode ? <Filter label="Regione" current={query.regione ? regionFilterLabel(query.regione) : "Tutte"} options={[["", "Tutte le regioni"], ...regionOptions.map((r) => [r, regionFilterLabel(r)] as [string, string])]} href={(regione) => href({ regione })} /> : null}
           {contactsMode ? <Filter label="Stato / Paese" current={query.stato || "Tutti"} options={[["", "Tutti i paesi"], ...locations.countries.map((c) => [c, c] as [string, string])]} href={(stato) => href({ stato })} /> : null}
           {!contactsMode ? (
             <Filter label="Priorità" current={query.prio === "nessuna" ? "Senza" : isDealPriority(query.prio) ? query.prio : "Tutte"} options={[
