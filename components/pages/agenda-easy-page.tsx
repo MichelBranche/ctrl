@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import localFont from "next/font/local";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { AgendaMotion } from "@/components/agenda-easy/agenda-motion";
@@ -8,6 +9,25 @@ import type { Locale } from "@/lib/i18n";
 import { publicMeta } from "@/lib/seo";
 import { ArrowUpRight } from "@/components/ds/arrow-up-right";
 import "./agenda-easy-page.css";
+
+const clashDisplay = localFont({
+  src: [
+    { path: "../../app/fonts/ClashDisplay-Medium.woff2", weight: "500", style: "normal" },
+    { path: "../../app/fonts/ClashDisplay-Semibold.woff2", weight: "600", style: "normal" },
+  ],
+  variable: "--font-clash",
+  display: "swap",
+});
+
+const satoshiPage = localFont({
+  src: [
+    { path: "../../app/fonts/Satoshi-Regular.woff2", weight: "400", style: "normal" },
+    { path: "../../app/fonts/Satoshi-Medium.woff2", weight: "500", style: "normal" },
+    { path: "../../app/fonts/Satoshi-Bold.woff2", weight: "700", style: "normal" },
+  ],
+  variable: "--font-agenda-satoshi",
+  display: "swap",
+});
 
 export function agendaEasyMetadata(lang: Locale): Metadata {
   const c = AGENDA_COPY[lang];
@@ -68,7 +88,7 @@ export function AgendaEasyPage({ lang }: { lang: Locale }) {
     <>
       <SiteHeader />
       <AgendaMotion>
-        <main className="ag">
+        <main className={`ag ${clashDisplay.variable} ${satoshiPage.variable}`}>
           <section className="ag-hero" data-ag-hero>
             <div className="ag-card ag-hero-card">
               <div className="ag-hero-copy">
