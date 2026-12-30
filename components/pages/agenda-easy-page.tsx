@@ -3,8 +3,8 @@ import Image from "next/image";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { AgendaMotion } from "@/components/agenda-easy/agenda-motion";
-import { AgendaDemo, AgendaVideo } from "@/components/agenda-easy/agenda-video";
-import { AGENDA_COPY, AGENDA_DEMO, AGENDA_PATH, AGENDA_SHOTS, AGENDA_URL, AGENDA_VIDEO } from "@/components/agenda-easy/agenda-copy";
+import { AgendaFilm } from "@/components/agenda-easy/agenda-video";
+import { AGENDA_COPY, AGENDA_DEMO, AGENDA_PATH, AGENDA_SHOTS, AGENDA_URL } from "@/components/agenda-easy/agenda-copy";
 import type { Locale } from "@/lib/i18n";
 import { publicMeta } from "@/lib/seo";
 import { ArrowUpRight } from "@/components/ds/arrow-up-right";
@@ -38,14 +38,34 @@ function OfficialLink({ className, href, children }: { className: string; href: 
 }
 
 function Shot({ src, alt, w, h, sizes, priority }: { src: string; alt: string; w: number; h: number; sizes: string; priority?: boolean }) {
-  return <Image src={src} alt={alt} width={w} height={h} sizes={sizes} quality={90} priority={priority} />;
+  return <Image src={src} alt={alt} width={w} height={h} sizes={sizes} quality={95} priority={priority} />;
+}
+
+function Phone({ src, alt, w, h, priority }: { src: string; alt: string; w: number; h: number; priority?: boolean }) {
+  return (
+    <div className="ag-phone">
+      <i className="ag-phone-notch" aria-hidden="true" />
+      <Shot src={src} alt={alt} w={w} h={h} sizes="(max-width: 809px) 58vw, 220px" priority={priority} />
+    </div>
+  );
+}
+
+function Laptop({ src, alt, w, h, priority }: { src: string; alt: string; w: number; h: number; priority?: boolean }) {
+  return (
+    <div className="ag-laptop">
+      <div className="ag-laptop-screen">
+        <Shot src={src} alt={alt} w={w} h={h} sizes="(max-width: 809px) 92vw, 52vw" priority={priority} />
+      </div>
+      <i className="ag-laptop-base" aria-hidden="true" />
+    </div>
+  );
 }
 
 export function AgendaEasyPage({ lang }: { lang: Locale }) {
   const c = AGENDA_COPY[lang];
   const f = c.feats;
-  const ui = c.stepUi;
   const s = AGENDA_SHOTS;
+  const stepShots = [s.deskHome, s.phoneHome, s.phoneBooking, s.phoneBookingService, s.agenda];
 
   return (
     <>
@@ -82,12 +102,34 @@ export function AgendaEasyPage({ lang }: { lang: Locale }) {
                 </div>
               </div>
 
-              <div className="ag-hero-visual" data-ag-hero-shot>
-                <div className="ag-hero-desk">
-                  <Shot src={s.hero.src} alt={c.heroAlt} w={s.hero.w} h={s.hero.h} sizes="(max-width: 809px) 92vw, 46vw" priority />
+              <div className="ag-stage" data-ag-tilt data-ag-hero-stage>
+                <div className="ag-stage-laptop" data-ag-parallax="10">
+                  <Laptop src={s.deskHome.src} alt={c.heroAlt} w={s.deskHome.w} h={s.deskHome.h} priority />
                 </div>
-                <div className="ag-hero-phone">
-                  <Shot src={s.bookingPhone.src} alt={f.booking.alt} w={s.bookingPhone.w} h={s.bookingPhone.h} sizes="(max-width: 809px) 38vw, 14vw" />
+                <div className="ag-stage-phone" data-ag-parallax="18">
+                  <Phone src={s.phoneBooking.src} alt={c.phoneAlt} w={s.phoneBooking.w} h={s.phoneBooking.h} priority />
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section className="ag-block ag-devices" data-ag-devices aria-labelledby="ag-devices-title">
+            <div className="ag-card ag-devices-card">
+              <div className="ag-head">
+                <p className="ag-kicker ag-kicker-light">{c.devicesKicker}</p>
+                <h2 className="ag-h2" id="ag-devices-title" data-ag-title>
+                  {c.devicesTitle}
+                </h2>
+              </div>
+              <div className="ag-devices-stage" data-ag-tilt>
+                <div className="ag-devices-laptop" data-ag-laptop>
+                  <Laptop src={s.agenda.src} alt={f.agenda.alt} w={s.agenda.w} h={s.agenda.h} />
+                </div>
+                <div className="ag-devices-phone ag-devices-phone-a" data-ag-phone-a>
+                  <Phone src={s.phoneHome.src} alt={c.heroAlt} w={s.phoneHome.w} h={s.phoneHome.h} />
+                </div>
+                <div className="ag-devices-phone ag-devices-phone-b" data-ag-phone-b>
+                  <Phone src={s.phoneBookingService.src} alt={f.booking.alt} w={s.phoneBookingService.w} h={s.phoneBookingService.h} />
                 </div>
               </div>
             </div>
@@ -97,21 +139,20 @@ export function AgendaEasyPage({ lang }: { lang: Locale }) {
             <div className="ag-card ag-video-card">
               <div className="ag-video-head">
                 <p className="ag-kicker ag-kicker-light">{c.videoKicker}</p>
-                <a href={`https://www.youtube.com/watch?v=${AGENDA_VIDEO.id}`} target="_blank" rel="noopener noreferrer" className="ag-link">
-                  {c.onYoutube}
-                  <ArrowUpRight className="ag-arrow" strokeWidth={1.6} />
-                </a>
+                <h2 className="ag-video-title" id="ag-video-title" data-ag-title>
+                  {c.videoTitle}
+                </h2>
               </div>
               <div className="ag-video-frame" data-ag-rise>
-                <AgendaVideo playLabel={c.play} />
+                <AgendaFilm playLabel={c.play} title={c.videoLabel} />
               </div>
-              <h2 className="ag-slogan" id="ag-video-title">
+              <h2 className="ag-slogan">
                 <span data-ag-title>{c.slogan[0]}</span> <span className="ag-slogan-pill">{c.slogan[1]}</span>
               </h2>
             </div>
           </section>
 
-          <section className="ag-block" aria-labelledby="ag-steps-title">
+          <section className="ag-block ag-steps-pin" data-ag-steps aria-labelledby="ag-steps-title">
             <div className="ag-card ag-steps-card">
               <div className="ag-head">
                 <p className="ag-kicker">{c.stepsKicker}</p>
@@ -119,71 +160,30 @@ export function AgendaEasyPage({ lang }: { lang: Locale }) {
                   {c.stepsTitle}
                 </h2>
               </div>
-              <ol className="ag-steps" data-ag-stagger>
-                <li className="ag-step" data-ag-loop>
-                  <div className="ag-step-ui ag-ui-setup" aria-hidden="true">
-                    {ui.setup.map((row, i) => (
-                      <span key={row} className="ag-block-row" style={{ "--k": i } as React.CSSProperties}>
-                        <i />
-                        {row}
-                      </span>
-                    ))}
-                  </div>
-                  <StepText step={c.steps[0]} />
-                </li>
-                <li className="ag-step" data-ag-loop>
-                  <div className="ag-step-ui ag-ui-share" aria-hidden="true">
-                    <span className="ag-send-link">{ui.link}</span>
-                    <span className="ag-send-done">
-                      <Check />
-                      {ui.shared}
-                    </span>
-                  </div>
-                  <StepText step={c.steps[1]} />
-                </li>
-                <li className="ag-step" data-ag-loop>
-                  <div className="ag-step-ui ag-ui-book" aria-hidden="true">
-                    <span className="ag-chip">{ui.service}</span>
-                    <span className="ag-chip ag-chip-ink">{ui.slot}</span>
-                  </div>
-                  <StepText step={c.steps[2]} />
-                </li>
-                <li className="ag-step" data-ag-loop>
-                  <div className="ag-step-ui ag-ui-confirm" aria-hidden="true">
-                    <span className="ag-toast">
-                      <Check />
-                      {ui.confirmed}
-                    </span>
-                    <span className="ag-toast ag-toast-ink">
-                      <Check />
-                      {ui.mail}
-                    </span>
-                  </div>
-                  <StepText step={c.steps[3]} />
-                </li>
-                <li className="ag-step" data-ag-loop>
-                  <div className="ag-step-ui ag-ui-remind" aria-hidden="true">
-                    <span className="ag-toast">
-                      <Check />
-                      {ui.reminder}
-                    </span>
-                  </div>
-                  <StepText step={c.steps[4]} />
-                </li>
-              </ol>
-            </div>
-          </section>
-
-          <section className="ag-block" id="demo" aria-labelledby="ag-demo-title">
-            <div className="ag-card ag-demo-card">
-              <div className="ag-head">
-                <p className="ag-kicker">{c.demoKicker}</p>
-                <h2 className="ag-h2" id="ag-demo-title" data-ag-title>
-                  {c.demoTitle}
-                </h2>
-              </div>
-              <div className="ag-video-frame" data-ag-rise>
-                <AgendaDemo playLabel={c.play} title={c.demoLabel} poster={s.demoPoster.src} />
+              <div className="ag-steps-layout">
+                <ol className="ag-steps">
+                  {c.steps.map((step, i) => (
+                    <li key={step.n} className="ag-step" data-ag-step>
+                      <span className="ag-step-n">{step.n}</span>
+                      <div>
+                        <h3>{step.title}</h3>
+                        <p>{step.text}</p>
+                      </div>
+                      <span className="ag-step-index" aria-hidden="true">{i + 1}</span>
+                    </li>
+                  ))}
+                </ol>
+                <div className="ag-steps-visual" data-ag-tilt>
+                  {stepShots.map((shot, i) => (
+                    <div key={shot.src} className="ag-steps-shot" data-ag-step-shot>
+                      {shot.w < 1400 ? (
+                        <Phone src={shot.src} alt={c.steps[i].title} w={shot.w} h={shot.h} />
+                      ) : (
+                        <Laptop src={shot.src} alt={c.steps[i].title} w={shot.w} h={shot.h} />
+                      )}
+                    </div>
+                  ))}
+                </div>
               </div>
             </div>
           </section>
@@ -197,12 +197,12 @@ export function AgendaEasyPage({ lang }: { lang: Locale }) {
                 </h2>
               </div>
               <ul className="ag-feats" data-ag-stagger>
-                <FeatRow title={f.booking.title} text={f.booking.text} shot={s.booking} alt={f.booking.alt} extra={s.bookingPro} extraAlt={f.booking.alt} />
+                <FeatRow title={f.booking.title} text={f.booking.text} shot={s.deskBooking} alt={f.booking.alt} extra={s.phoneBooking} extraAlt={c.phoneAlt} phone />
                 <FeatRow title={f.agenda.title} text={f.agenda.text} shot={s.agenda} alt={f.agenda.alt} extra={s.agendaDark} extraAlt={f.agenda.alt} flip />
                 <FeatRow title={f.clients.title} text={f.clients.text} shot={s.clients} alt={f.clients.alt} extra={s.team} extraAlt={f.team.alt} />
                 <FeatRow title={f.memberships.title} text={f.memberships.text} shot={s.memberships} alt={f.memberships.alt} extra={s.report} extraAlt={f.report.alt} flip />
                 <FeatRow title={f.theme.title} text={f.theme.text} shot={s.colors} alt={f.theme.alt} extra={s.reportDark} extraAlt={f.report.alt} />
-                <FeatRow title={f.rewards.title} text={f.rewards.text} shot={s.rewards} alt={f.rewards.alt} extra={s.phones} extraAlt={c.phoneAlt} flip />
+                <FeatRow title={f.rewards.title} text={f.rewards.text} shot={s.rewards} alt={f.rewards.alt} extra={s.phoneHome} extraAlt={c.heroAlt} flip phone />
               </ul>
             </div>
           </section>
@@ -266,16 +266,6 @@ export function AgendaEasyPage({ lang }: { lang: Locale }) {
   );
 }
 
-function StepText({ step }: { step: { n: string; title: string; text: string } }) {
-  return (
-    <div className="ag-step-text">
-      <span className="ag-step-n">{step.n}</span>
-      <h3>{step.title}</h3>
-      <p>{step.text}</p>
-    </div>
-  );
-}
-
 function FeatRow({
   title,
   text,
@@ -284,6 +274,7 @@ function FeatRow({
   extra,
   extraAlt,
   flip,
+  phone,
 }: {
   title: string;
   text: string;
@@ -292,6 +283,7 @@ function FeatRow({
   extra: { src: string; w: number; h: number };
   extraAlt: string;
   flip?: boolean;
+  phone?: boolean;
 }) {
   return (
     <li className={flip ? "ag-feat ag-feat-flip" : "ag-feat"}>
@@ -299,9 +291,9 @@ function FeatRow({
         <h3>{title}</h3>
         <p>{text}</p>
       </div>
-      <div className="ag-feat-shots">
-        <Shot src={shot.src} alt={alt} w={shot.w} h={shot.h} sizes="(max-width: 809px) 92vw, 42vw" />
-        <Shot src={extra.src} alt={extraAlt} w={extra.w} h={extra.h} sizes="(max-width: 809px) 92vw, 22vw" />
+      <div className="ag-feat-shots" data-ag-tilt>
+        <Laptop src={shot.src} alt={alt} w={shot.w} h={shot.h} />
+        {phone ? <Phone src={extra.src} alt={extraAlt} w={extra.w} h={extra.h} /> : <Laptop src={extra.src} alt={extraAlt} w={extra.w} h={extra.h} />}
       </div>
     </li>
   );
