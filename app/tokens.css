@@ -1,4 +1,4 @@
-/* CTRL® design tokens. Single source for the public site (home, team, ctrl-quotes and every page restyled after them).
+/* CTRL® design tokens. Single source for the public site (home, team, ctrl-quotes, agenda-easy and every page restyled after them).
    Rules and usage: docs/design-system.md. Page scopes (.hv, .hn, .qx, .t-root, .tb-grid) alias these, never redefine values. */
 
 :root {
@@ -57,6 +57,16 @@
   --ds-q-ink: #1a1a1e;
   --ds-q-dim: #5d5d66;
   --ds-q-rule: rgba(26, 26, 30, 0.1);
+
+  /* ---------- Colour: product palette, Agenda Easy (only inside Agenda Easy cards) ---------- */
+  --ds-a-violet: #7c3aed;
+  --ds-a-violet-ink: #5b21b6;
+  --ds-a-lime: #c6ff3d;
+  --ds-a-paper: #f4f4f0;
+  --ds-a-paper-2: #f5f5f7;
+  --ds-a-ink: #1a1a1e;
+  --ds-a-dim: #5d5d66;
+  --ds-a-rule: rgba(26, 26, 30, 0.1);
 
   /* ---------- Space ---------- */
   --ds-frame: 10px;                              /* side margin of every card */

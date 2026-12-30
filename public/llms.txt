@@ -23,7 +23,7 @@ Lingue del sito: italiano ([home](https://www.ctrlagency.dev/)) e inglese ([home
 - [Progetti](https://www.ctrlagency.dev/projects): progetti
 - [Siti web](https://www.ctrlagency.dev/projects/websites): siti realizzati
 - [Residence Le Vele](https://www.ctrlagency.dev/projects/websites/residence-le-vele): caso Residence Le Vele, 14 prenotazioni e 11947 euro nel primo mese, 0 euro di ads. Sito: [residencelevelestintino.it](https://www.residencelevelestintino.it)
-- [Agenda Easy](https://www.ctrlagency.dev/projects/webapps/agenda-easy): Agenda Easy, webapp per appuntamenti, da 9,90 € al mese
+- [Agenda Easy](https://www.ctrlagency.dev/agenda-easy): Agenda Easy, webapp per appuntamenti, da 9,90 € al mese
 - [Shop](https://www.ctrlagency.dev/shop): shop, card NFC e QR per recensioni Google
 - [Card recensioni Google](https://www.ctrlagency.dev/shop/google-review-card): card recensioni Google
 - [Contatti](https://www.ctrlagency.dev/contact): contatti, Aosta. Risposta entro 24 ore

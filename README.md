@@ -1,4 +1,6 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+This is the CTRL® agency website, a [Next.js](https://nextjs.org) project.
+
+The public site includes product showcases for CTRL® Quotes (`/ctrl-quotes`) and Agenda Easy (`/agenda-easy`). Agenda Easy is CTRL's online booking web app for salons, barbers, studios and other appointment-based businesses; the live product is [agendaeasy.it](https://agendaeasy.it). The old project URL `/projects/webapps/agenda-easy` still opens the same showcase.
 
 ## Getting Started
 

@@ -1,6 +1,6 @@
 # CTRL® design system
 
-Il linguaggio visivo delle pagine nuove (home, /team, /ctrl-quotes). Ogni pagina rifatta parte da qui.
+Il linguaggio visivo delle pagine nuove (home, /team, /ctrl-quotes, /agenda-easy). Ogni pagina rifatta parte da qui.
 
 ## Dove sta
 
@@ -29,9 +29,9 @@ Il linguaggio visivo delle pagine nuove (home, /team, /ctrl-quotes). Ogni pagina
 ## Regole
 
 1. **Solo token.** Nei CSS nuovi usa `var(--ds-*)`. Niente esadecimali, `999px`, `cubic-bezier(...)` o `z-index` numerici scritti a mano. Se manca un valore, aggiungilo a `tokens.css` con un commento d'uso.
-2. **Scope per pagina.** Ogni pagina ha un prefisso (`.hv-` home, `.qx-` Quotes, `.tb-` badge, `.t-` team, `.eco` Ecosistema admin). I pezzi riusabili dell'admin usano `.ds-`. Gli alias locali (`--hv-accent: var(--ds-accent)`) sono ammessi, i valori nuovi no.
+2. **Scope per pagina.** Ogni pagina ha un prefisso (`.hv-` home, `.qx-` Quotes, `.ag-` Agenda Easy, `.tb-` badge, `.t-` team, `.eco` Ecosistema admin). I pezzi riusabili dell'admin usano `.ds-`. Gli alias locali (`--hv-accent: var(--ds-accent)`) sono ammessi, i valori nuovi no.
 3. **Telaio.** Pagina `--ds-page`, card a tutta larghezza con margine laterale `--ds-frame` (10px) e spazio tra card `--ds-gap` (uguale al margine). Raggio card `--ds-r-card` (22px), padding interno `--ds-pad`.
-4. **Colore.** Fondo scuro, card `--ds-card` o `--ds-paper`. Un solo accento per vista: arancione `--ds-accent`, per CTA, focus, selezione e tab attiva. Le palette prodotto (`--ds-q-*` per Quotes) vivono solo dentro le card di quel prodotto.
+4. **Colore.** Fondo scuro, card `--ds-card` o `--ds-paper`. Un solo accento per vista: arancione `--ds-accent`, per CTA, focus, selezione e tab attiva. Le palette prodotto (`--ds-q-*` per Quotes, `--ds-a-*` per Agenda Easy) vivono solo dentro le card di quel prodotto.
    **Colori di stato** (`--ds-stage-*`, `--ds-ok`, `--ds-warn`, `--ds-danger`, `--ds-info`, `--ds-tone-1..8`): solo sui dati, mai sulla cornice. Fasi pipeline sempre con lo stesso colore in ogni vista (Nuovo ardesia, Contattato blu, Call viola, Preventivo ambra, Vinto verde, Perso rosso); punteggio verde ≥70, ambra 40–69, ardesia sotto; scadenza rossa se passata, ambra se oggi. Tinte di sfondo al 14–20% su `--ds-card` con `color-mix`, testo nel colore pieno. Gli avatar prendono il tono dalla categoria (`toneOf`).
 5. **Pulito.** Colori pieni. Niente gradienti decorativi, glow o ombre colorate. Le ombre sono quelle dei token (`--ds-shadow-*`).
 6. **Tipo.** Titoli in Satoshi (`--ds-font-display`), testo in Geist (`--ds-font-body`). Scala: `--ds-text-h1`, `--ds-text-h2`, `--ds-text-h3`, `--ds-text-kicker`; tracking titoli `--ds-track-display`.

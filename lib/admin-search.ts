@@ -36,7 +36,7 @@ function sitePages(): PageHit[] {
     ["Agenzia web Valle d'Aosta", "/agenzia-web-valle-d-aosta"],
     ["Webapp", "/services/webapp"],
     ["Sicurezza web", "/services/web-security"],
-    ["Agenda Easy", "/projects/webapps/agenda-easy"],
+    ["Agenda Easy", "/agenda-easy"],
   ].map(([title, path]) => ({ title, path, blob: `${title} ${path}`.toLowerCase() }));
   for (const service of services) {
     rows.push({ title: service.title.it, path: `/services/${service.slug}`, blob: `${service.title.it} ${service.slug} servizi`.toLowerCase() });
