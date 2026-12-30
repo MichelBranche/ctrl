@@ -2,7 +2,7 @@ This is the CTRL® agency website, a [Next.js](https://nextjs.org) project.
 
 The public site includes product showcases for CTRL® Quotes (`/ctrl-quotes`) and Agenda Easy (`/agenda-easy`). Agenda Easy is CTRL's online booking web app for salons, barbers, studios and other appointment-based businesses; the live product is [agendaeasy.it](https://agendaeasy.it). The old project URL `/projects/webapps/agenda-easy` still opens the same showcase.
 
-The Agenda Easy page uses sharp device screenshots, a laptop hero with pointer tilt, and the features, plans and trial sections.
+The Agenda Easy page uses sharp device screenshots, a laptop hero with pointer tilt, the official product demo, and the features, plans and trial sections.
 
 ## Getting Started
 

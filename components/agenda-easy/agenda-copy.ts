@@ -20,6 +20,7 @@ export const AGENDA_SHOTS = {
   reportDark: { src: "/images/agenda-easy/panel-report-dark.webp", w: 1600, h: 1000 },
   colors: { src: "/images/agenda-easy/panel-colors.webp", w: 1600, h: 1056 },
   rewards: { src: "/images/agenda-easy/panel-rewards.webp", w: 1600, h: 1000 },
+  demoPoster: { src: "/images/agenda-easy/demo-poster.webp", w: 1280, h: 720 },
 } as const;
 
 type Step = { n: string; title: string; text: string };

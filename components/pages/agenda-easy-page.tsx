@@ -4,6 +4,7 @@ import localFont from "next/font/local";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { AgendaMotion } from "@/components/agenda-easy/agenda-motion";
+import { AgendaDemo } from "@/components/agenda-easy/agenda-video";
 import { AGENDA_COPY, AGENDA_DEMO, AGENDA_PATH, AGENDA_SHOTS, AGENDA_URL } from "@/components/agenda-easy/agenda-copy";
 import type { Locale } from "@/lib/i18n";
 import { publicMeta } from "@/lib/seo";
@@ -123,6 +124,20 @@ export function AgendaEasyPage({ lang }: { lang: Locale }) {
                 <div className="ag-stage-laptop" data-ag-parallax="10">
                   <Laptop src={s.deskHome.src} alt={c.heroAlt} w={s.deskHome.w} h={s.deskHome.h} priority />
                 </div>
+              </div>
+            </div>
+          </section>
+
+          <section className="ag-block" id="demo" aria-labelledby="ag-demo-title">
+            <div className="ag-card ag-demo-card">
+              <div className="ag-head">
+                <p className="ag-kicker">{c.demoKicker}</p>
+                <h2 className="ag-h2" id="ag-demo-title" data-ag-title>
+                  {c.demoTitle}
+                </h2>
+              </div>
+              <div className="ag-video-frame" data-ag-rise>
+                <AgendaDemo playLabel={c.play} title={c.demoLabel} poster={s.demoPoster.src} />
               </div>
             </div>
           </section>
