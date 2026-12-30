@@ -60,11 +60,11 @@ function Shot({ src, alt, w, h, sizes, priority, eager }: { src: string; alt: st
   return <Image src={src} alt={alt} width={w} height={h} sizes={sizes} quality={95} priority={priority} loading={priority || eager ? "eager" : undefined} />;
 }
 
-function Phone({ src, alt, w, h, priority, eager }: { src: string; alt: string; w: number; h: number; priority?: boolean; eager?: boolean }) {
+function Phone({ src, alt, w, h, priority, eager, sizes }: { src: string; alt: string; w: number; h: number; priority?: boolean; eager?: boolean; sizes?: string }) {
   return (
     <div className="ag-phone">
       <i className="ag-phone-notch" aria-hidden="true" />
-      <Shot src={src} alt={alt} w={w} h={h} sizes="(max-width: 809px) 58vw, 220px" priority={priority} eager={eager} />
+      <Shot src={src} alt={alt} w={w} h={h} sizes={sizes ?? "(max-width: 809px) 58vw, 220px"} priority={priority} eager={eager} />
     </div>
   );
 }
@@ -136,7 +136,7 @@ export function AgendaEasyPage({ lang }: { lang: Locale }) {
                 </h2>
               </div>
               <ul className="ag-feats" data-ag-stagger>
-                <FeatRow title={f.booking.title} text={f.booking.text} shot={s.deskBooking} alt={f.booking.alt} extra={s.phoneBooking} extraAlt={c.phoneAlt} phone />
+                <FeatRow title={f.booking.title} text={f.booking.text} shot={s.phoneBooking} alt={c.phoneAlt} phoneOnly />
                 <FeatRow title={f.agenda.title} text={f.agenda.text} shot={s.agenda} alt={f.agenda.alt} extra={s.agendaDark} extraAlt={f.agenda.alt} flip />
                 <FeatRow title={f.clients.title} text={f.clients.text} shot={s.clients} alt={f.clients.alt} extra={s.team} extraAlt={f.team.alt} />
                 <FeatRow title={f.memberships.title} text={f.memberships.text} shot={s.memberships} alt={f.memberships.alt} extra={s.report} extraAlt={f.report.alt} flip />
@@ -214,25 +214,34 @@ function FeatRow({
   extraAlt,
   flip,
   phone,
+  phoneOnly,
 }: {
   title: string;
   text: string;
   shot: { src: string; w: number; h: number };
   alt: string;
-  extra: { src: string; w: number; h: number };
-  extraAlt: string;
+  extra?: { src: string; w: number; h: number };
+  extraAlt?: string;
   flip?: boolean;
   phone?: boolean;
+  phoneOnly?: boolean;
 }) {
   return (
-    <li className={flip ? "ag-feat ag-feat-flip" : "ag-feat"}>
+    <li className={`${flip ? "ag-feat ag-feat-flip" : "ag-feat"}${phoneOnly ? " ag-feat-phone-only" : ""}`}>
       <div className="ag-feat-copy">
         <h3>{title}</h3>
         <p>{text}</p>
       </div>
       <div className="ag-feat-shots" data-ag-tilt>
-        <Laptop src={shot.src} alt={alt} w={shot.w} h={shot.h} eager />
-        {phone ? <Phone src={extra.src} alt={extraAlt} w={extra.w} h={extra.h} eager /> : <Laptop src={extra.src} alt={extraAlt} w={extra.w} h={extra.h} eager />}
+        {phoneOnly ? (
+          <Phone src={shot.src} alt={alt} w={shot.w} h={shot.h} sizes="(max-width: 809px) 72vw, 280px" eager />
+        ) : (
+          <>
+            <Laptop src={shot.src} alt={alt} w={shot.w} h={shot.h} eager />
+            {phone && extra && extraAlt ? <Phone src={extra.src} alt={extraAlt} w={extra.w} h={extra.h} eager /> : null}
+            {!phone && extra && extraAlt ? <Laptop src={extra.src} alt={extraAlt} w={extra.w} h={extra.h} eager /> : null}
+          </>
+        )}
       </div>
     </li>
   );
