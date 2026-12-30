@@ -4,12 +4,8 @@ import { withGermanFallback } from "@/lib/i18n";
 export const AGENDA_URL = "https://agendaeasy.it";
 export const AGENDA_DEMO = "https://agendaeasy.it/studio-anna";
 export const AGENDA_PATH = "/agenda-easy";
-export const AGENDA_FILM = {
-  src: "/images/agenda-easy/explainer.mp4",
-  poster: "/images/agenda-easy/explainer-poster.webp",
-  w: 1920,
-  h: 1080,
-} as const;
+/** Launch video on the CTRL® Agency channel. */
+export const AGENDA_VIDEO = { id: "0ZbTfrsfgcM", title: "Agenda Easy | Your Schedule. Finally Simple.", thumb: "/images/agenda-easy/video-poster.webp" };
 
 export const AGENDA_SHOTS = {
   deskHome: { src: "/images/agenda-easy/desk-home.webp", w: 2880, h: 1800 },
@@ -27,6 +23,7 @@ export const AGENDA_SHOTS = {
   reportDark: { src: "/images/agenda-easy/panel-report-dark.webp", w: 1600, h: 1000 },
   colors: { src: "/images/agenda-easy/panel-colors.webp", w: 1600, h: 1056 },
   rewards: { src: "/images/agenda-easy/panel-rewards.webp", w: 1600, h: 1000 },
+  demoPoster: { src: "/images/agenda-easy/demo-poster.webp", w: 1280, h: 720 },
 } as const;
 
 type Step = { n: string; title: string; text: string };
@@ -48,8 +45,10 @@ export const AGENDA_COPY = withGermanFallback({
     phoneAlt: "Agenda Easy sul telefono: pagina di prenotazione di Studio Anna",
     videoKicker: "Il video",
     play: "Riproduci il video",
-    videoTitle: "Agenda Easy, in un minuto.",
-    videoLabel: "Video promozionale di Agenda Easy con voce italiana",
+    onYoutube: "Guarda su YouTube",
+    demoKicker: "La demo",
+    demoTitle: "Guarda come prenota il cliente.",
+    demoLabel: "Dimostrazione di Agenda Easy",
     devicesKicker: "Il prodotto",
     devicesTitle: "Pagina, telefono e pannello.",
     slogan: ["Meno messaggi.", "Più prenotazioni."],
@@ -136,8 +135,10 @@ export const AGENDA_COPY = withGermanFallback({
     phoneAlt: "Agenda Easy on a phone: Studio Anna booking page",
     videoKicker: "The video",
     play: "Play the video",
-    videoTitle: "Agenda Easy, in one minute.",
-    videoLabel: "Agenda Easy promotional video with Italian voice-over",
+    onYoutube: "Watch on YouTube",
+    demoKicker: "The demo",
+    demoTitle: "See how the client books.",
+    demoLabel: "Agenda Easy product demo",
     devicesKicker: "The product",
     devicesTitle: "Page, phone and panel.",
     slogan: ["Fewer messages.", "More bookings."],
@@ -224,8 +225,10 @@ export const AGENDA_COPY = withGermanFallback({
     phoneAlt: "Agenda Easy auf dem Telefon: Buchungsseite von Studio Anna",
     videoKicker: "Das Video",
     play: "Video abspielen",
-    videoTitle: "Agenda Easy, in einer Minute.",
-    videoLabel: "Werbevideo von Agenda Easy mit italienischer Stimme",
+    onYoutube: "Auf YouTube ansehen",
+    demoKicker: "Die Demo",
+    demoTitle: "So bucht der Kunde.",
+    demoLabel: "Produktdemo von Agenda Easy",
     devicesKicker: "Das Produkt",
     devicesTitle: "Seite, Telefon und Panel.",
     slogan: ["Weniger Nachrichten.", "Mehr Buchungen."],
@@ -312,8 +315,10 @@ export const AGENDA_COPY = withGermanFallback({
     phoneAlt: "Agenda Easy sur téléphone : page de réservation de Studio Anna",
     videoKicker: "La vidéo",
     play: "Lire la vidéo",
-    videoTitle: "Agenda Easy, en une minute.",
-    videoLabel: "Vidéo promotionnelle d'Agenda Easy avec voix italienne",
+    onYoutube: "Voir sur YouTube",
+    demoKicker: "La démo",
+    demoTitle: "Voyez comment le client réserve.",
+    demoLabel: "Démonstration d'Agenda Easy",
     devicesKicker: "Le produit",
     devicesTitle: "Page, téléphone et panneau.",
     slogan: ["Moins de messages.", "Plus de réservations."],

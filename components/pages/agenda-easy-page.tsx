@@ -3,8 +3,8 @@ import Image from "next/image";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { AgendaMotion } from "@/components/agenda-easy/agenda-motion";
-import { AgendaFilm } from "@/components/agenda-easy/agenda-video";
-import { AGENDA_COPY, AGENDA_DEMO, AGENDA_PATH, AGENDA_SHOTS, AGENDA_URL } from "@/components/agenda-easy/agenda-copy";
+import { AgendaDemo, AgendaVideo } from "@/components/agenda-easy/agenda-video";
+import { AGENDA_COPY, AGENDA_DEMO, AGENDA_PATH, AGENDA_SHOTS, AGENDA_URL, AGENDA_VIDEO } from "@/components/agenda-easy/agenda-copy";
 import type { Locale } from "@/lib/i18n";
 import { publicMeta } from "@/lib/seo";
 import { ArrowUpRight } from "@/components/ds/arrow-up-right";
@@ -139,14 +139,15 @@ export function AgendaEasyPage({ lang }: { lang: Locale }) {
             <div className="ag-card ag-video-card">
               <div className="ag-video-head">
                 <p className="ag-kicker ag-kicker-light">{c.videoKicker}</p>
-                <h2 className="ag-video-title" id="ag-video-title" data-ag-title>
-                  {c.videoTitle}
-                </h2>
+                <a href={`https://www.youtube.com/watch?v=${AGENDA_VIDEO.id}`} target="_blank" rel="noopener noreferrer" className="ag-link">
+                  {c.onYoutube}
+                  <ArrowUpRight className="ag-arrow" strokeWidth={1.6} />
+                </a>
               </div>
               <div className="ag-video-frame" data-ag-rise>
-                <AgendaFilm playLabel={c.play} title={c.videoLabel} />
+                <AgendaVideo playLabel={c.play} />
               </div>
-              <h2 className="ag-slogan">
+              <h2 className="ag-slogan" id="ag-video-title">
                 <span data-ag-title>{c.slogan[0]}</span> <span className="ag-slogan-pill">{c.slogan[1]}</span>
               </h2>
             </div>
@@ -184,6 +185,20 @@ export function AgendaEasyPage({ lang }: { lang: Locale }) {
                     </div>
                   ))}
                 </div>
+              </div>
+            </div>
+          </section>
+
+          <section className="ag-block" id="demo" aria-labelledby="ag-demo-title">
+            <div className="ag-card ag-demo-card">
+              <div className="ag-head">
+                <p className="ag-kicker">{c.demoKicker}</p>
+                <h2 className="ag-h2" id="ag-demo-title" data-ag-title>
+                  {c.demoTitle}
+                </h2>
+              </div>
+              <div className="ag-video-frame" data-ag-rise>
+                <AgendaDemo playLabel={c.play} title={c.demoLabel} poster={s.demoPoster.src} />
               </div>
             </div>
           </section>
