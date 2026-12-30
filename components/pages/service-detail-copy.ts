@@ -493,7 +493,7 @@ const softwareIt: ServiceDetail = {
   ],
   cta: "Parliamo del software",
   related: [
-    { href: "/projects/webapps/agenda-easy", label: "Agenda Easy, da 9,90 € al mese" },
+    { href: "/agenda-easy", label: "Agenda Easy, da 9,90 € al mese" },
     { href: "/services/product-development", label: "Web app su misura" },
   ],
 };
@@ -545,7 +545,7 @@ const softwareEn: ServiceDetail = {
   ],
   cta: "Talk about the software",
   related: [
-    { href: "/projects/webapps/agenda-easy", label: "Agenda Easy, from €9.90 a month" },
+    { href: "/agenda-easy", label: "Agenda Easy, from €9.90 a month" },
     { href: "/services/product-development", label: "Custom web apps" },
   ],
 };
