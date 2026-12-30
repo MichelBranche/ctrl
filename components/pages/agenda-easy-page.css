@@ -335,9 +335,30 @@ html:has(main.ag) .h-close { padding-inline: calc(10px + clamp(1.25rem, 3vw, 3.2
   .ag-hero { min-height: 0; }
   .ag-hero-card { grid-template-columns: minmax(0, 1fr); gap: 1.4rem; padding-top: 100px; min-height: 0; }
   .ag-hero-title { font-size: clamp(2.2rem, 10.4vw, 4rem); }
-  .ag-stage { min-height: 0; padding: 0 0 7.5rem; }
-  .ag-stage-laptop { transform: none; }
-  .ag-stage-phone { right: 0.4rem; bottom: 0; width: min(46%, 168px); }
+  /* Flat stack on small screens: 3D rotation plus overflow clip cuts the phone on a diagonal. */
+  .ag-stage {
+    min-height: 0;
+    padding: 0 0 1.25rem;
+    perspective: none;
+    transform-style: flat;
+    display: grid;
+    justify-items: center;
+    gap: 0.85rem;
+  }
+  .ag-stage-laptop,
+  .ag-stage-phone {
+    transform: none;
+    transform-style: flat;
+  }
+  .ag-stage-laptop { width: 100%; }
+  .ag-stage-phone {
+    position: relative;
+    right: auto;
+    bottom: auto;
+    width: min(58%, 196px);
+    margin-top: -2.4rem;
+    z-index: 2;
+  }
   .ag-devices-card,
   .ag-steps-card { min-height: 0; }
   .ag-devices-stage { min-height: 28rem; padding: 0.5rem 0 1rem; }

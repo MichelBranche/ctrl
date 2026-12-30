@@ -41,7 +41,7 @@ export function AgendaMotion({ children }: { children: React.ReactNode }) {
           intro
             .fromTo(words, { opacity: 0.001, y: 28 }, { opacity: 1, y: 0, duration: TEXT_SPRING.duration, stagger: 0.05, ease: springEase(TEXT_SPRING) }, 0.2)
             .fromTo(q("[data-ag-fade]"), { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 1, stagger: 0.08 }, 0.5)
-            .fromTo(q("[data-ag-hero-stage]"), { opacity: 0, y: 48, rotateX: 10 }, { opacity: 1, y: 0, rotateX: 0, duration: 1.35 }, 0.28);
+            .fromTo(q("[data-ag-hero-stage]"), { opacity: 0, y: 48 }, { opacity: 1, y: 0, duration: 1.35 }, 0.28);
 
           q("[data-ag-title]").forEach((el) => {
             const split = SplitText.create(el, { type: "words", wordsClass: "ag-word" });
@@ -61,13 +61,16 @@ export function AgendaMotion({ children }: { children: React.ReactNode }) {
             });
           });
 
-          q("[data-ag-parallax]").forEach((el) => {
-            const depth = Number((el as HTMLElement).dataset.agParallax || 12);
-            gsap.fromTo(el, { y: depth }, {
-              y: -depth, ease: "none",
-              scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: 0.6 },
+          const wide = window.matchMedia("(min-width: 810px)").matches;
+          if (wide) {
+            q("[data-ag-parallax]").forEach((el) => {
+              const depth = Number((el as HTMLElement).dataset.agParallax || 12);
+              gsap.fromTo(el, { y: depth }, {
+                y: -depth, ease: "none",
+                scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: 0.6 },
+              });
             });
-          });
+          }
 
           const fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
           if (fine) {
