@@ -3,8 +3,7 @@ import Image from "next/image";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { AgendaMotion } from "@/components/agenda-easy/agenda-motion";
-import { AgendaDemo, AgendaVideo } from "@/components/agenda-easy/agenda-video";
-import { AGENDA_COPY, AGENDA_DEMO, AGENDA_PATH, AGENDA_SHOTS, AGENDA_URL, AGENDA_VIDEO } from "@/components/agenda-easy/agenda-copy";
+import { AGENDA_COPY, AGENDA_DEMO, AGENDA_PATH, AGENDA_SHOTS, AGENDA_URL } from "@/components/agenda-easy/agenda-copy";
 import type { Locale } from "@/lib/i18n";
 import { publicMeta } from "@/lib/seo";
 import { ArrowUpRight } from "@/components/ds/arrow-up-right";
@@ -65,8 +64,6 @@ export function AgendaEasyPage({ lang }: { lang: Locale }) {
   const c = AGENDA_COPY[lang];
   const f = c.feats;
   const s = AGENDA_SHOTS;
-  const stepShots = [s.deskHome, s.phoneHome, s.phoneBooking, s.phoneBookingService, s.agenda];
-
   return (
     <>
       <SiteHeader />
@@ -96,7 +93,7 @@ export function AgendaEasyPage({ lang }: { lang: Locale }) {
                   <OfficialLink className="ag-cta" href={AGENDA_URL}>
                     {c.cta}
                   </OfficialLink>
-                  <a href="#video" className="ag-ghost">
+                  <a href="#come-funziona" className="ag-ghost">
                     {c.watch}
                   </a>
                 </div>
@@ -106,104 +103,11 @@ export function AgendaEasyPage({ lang }: { lang: Locale }) {
                 <div className="ag-stage-laptop" data-ag-parallax="10">
                   <Laptop src={s.deskHome.src} alt={c.heroAlt} w={s.deskHome.w} h={s.deskHome.h} priority />
                 </div>
-                <div className="ag-stage-phone" data-ag-parallax="18">
-                  <Phone src={s.phoneBooking.src} alt={c.phoneAlt} w={s.phoneBooking.w} h={s.phoneBooking.h} priority />
-                </div>
               </div>
             </div>
           </section>
 
-          <section className="ag-block ag-devices" data-ag-devices aria-labelledby="ag-devices-title">
-            <div className="ag-card ag-devices-card">
-              <div className="ag-head">
-                <p className="ag-kicker ag-kicker-light">{c.devicesKicker}</p>
-                <h2 className="ag-h2" id="ag-devices-title" data-ag-title>
-                  {c.devicesTitle}
-                </h2>
-              </div>
-              <div className="ag-devices-stage" data-ag-tilt>
-                <div className="ag-devices-laptop" data-ag-laptop>
-                  <Laptop src={s.agenda.src} alt={f.agenda.alt} w={s.agenda.w} h={s.agenda.h} />
-                </div>
-                <div className="ag-devices-phone ag-devices-phone-a" data-ag-phone-a>
-                  <Phone src={s.phoneHome.src} alt={c.heroAlt} w={s.phoneHome.w} h={s.phoneHome.h} />
-                </div>
-                <div className="ag-devices-phone ag-devices-phone-b" data-ag-phone-b>
-                  <Phone src={s.phoneBookingService.src} alt={f.booking.alt} w={s.phoneBookingService.w} h={s.phoneBookingService.h} />
-                </div>
-              </div>
-            </div>
-          </section>
-
-          <section className="ag-block" id="video" aria-labelledby="ag-video-title">
-            <div className="ag-card ag-video-card">
-              <div className="ag-video-head">
-                <p className="ag-kicker ag-kicker-light">{c.videoKicker}</p>
-                <a href={`https://www.youtube.com/watch?v=${AGENDA_VIDEO.id}`} target="_blank" rel="noopener noreferrer" className="ag-link">
-                  {c.onYoutube}
-                  <ArrowUpRight className="ag-arrow" strokeWidth={1.6} />
-                </a>
-              </div>
-              <div className="ag-video-frame" data-ag-rise>
-                <AgendaVideo playLabel={c.play} />
-              </div>
-              <h2 className="ag-slogan" id="ag-video-title">
-                <span data-ag-title>{c.slogan[0]}</span> <span className="ag-slogan-pill">{c.slogan[1]}</span>
-              </h2>
-            </div>
-          </section>
-
-          <section className="ag-block ag-steps-pin" data-ag-steps aria-labelledby="ag-steps-title">
-            <div className="ag-card ag-steps-card">
-              <div className="ag-head">
-                <p className="ag-kicker">{c.stepsKicker}</p>
-                <h2 className="ag-h2" id="ag-steps-title" data-ag-title>
-                  {c.stepsTitle}
-                </h2>
-              </div>
-              <div className="ag-steps-layout">
-                <ol className="ag-steps">
-                  {c.steps.map((step, i) => (
-                    <li key={step.n} className="ag-step" data-ag-step>
-                      <span className="ag-step-n">{step.n}</span>
-                      <div>
-                        <h3>{step.title}</h3>
-                        <p>{step.text}</p>
-                      </div>
-                      <span className="ag-step-index" aria-hidden="true">{i + 1}</span>
-                    </li>
-                  ))}
-                </ol>
-                <div className="ag-steps-visual" data-ag-tilt>
-                  {stepShots.map((shot, i) => (
-                    <div key={shot.src} className="ag-steps-shot" data-ag-step-shot>
-                      {shot.w < 1400 ? (
-                        <Phone src={shot.src} alt={c.steps[i].title} w={shot.w} h={shot.h} />
-                      ) : (
-                        <Laptop src={shot.src} alt={c.steps[i].title} w={shot.w} h={shot.h} />
-                      )}
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </section>
-
-          <section className="ag-block" id="demo" aria-labelledby="ag-demo-title">
-            <div className="ag-card ag-demo-card">
-              <div className="ag-head">
-                <p className="ag-kicker">{c.demoKicker}</p>
-                <h2 className="ag-h2" id="ag-demo-title" data-ag-title>
-                  {c.demoTitle}
-                </h2>
-              </div>
-              <div className="ag-video-frame" data-ag-rise>
-                <AgendaDemo playLabel={c.play} title={c.demoLabel} poster={s.demoPoster.src} />
-              </div>
-            </div>
-          </section>
-
-          <section className="ag-block" aria-labelledby="ag-feat-title">
+          <section className="ag-block" id="come-funziona" aria-labelledby="ag-feat-title">
             <div className="ag-card ag-feat-card">
               <div className="ag-head">
                 <p className="ag-kicker ag-kicker-light">{c.featKicker}</p>

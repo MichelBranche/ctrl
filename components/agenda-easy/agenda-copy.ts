@@ -4,9 +4,6 @@ import { withGermanFallback } from "@/lib/i18n";
 export const AGENDA_URL = "https://agendaeasy.it";
 export const AGENDA_DEMO = "https://agendaeasy.it/studio-anna";
 export const AGENDA_PATH = "/agenda-easy";
-/** Launch video on the CTRL® Agency channel. */
-export const AGENDA_VIDEO = { id: "0ZbTfrsfgcM", title: "Agenda Easy | Your Schedule. Finally Simple.", thumb: "/images/agenda-easy/video-poster.webp" };
-
 export const AGENDA_SHOTS = {
   deskHome: { src: "/images/agenda-easy/desk-home.webp", w: 2880, h: 1800 },
   deskBooking: { src: "/images/agenda-easy/desk-booking.webp", w: 1480, h: 1960 },
@@ -23,7 +20,6 @@ export const AGENDA_SHOTS = {
   reportDark: { src: "/images/agenda-easy/panel-report-dark.webp", w: 1600, h: 1000 },
   colors: { src: "/images/agenda-easy/panel-colors.webp", w: 1600, h: 1056 },
   rewards: { src: "/images/agenda-easy/panel-rewards.webp", w: 1600, h: 1000 },
-  demoPoster: { src: "/images/agenda-easy/demo-poster.webp", w: 1280, h: 720 },
 } as const;
 
 type Step = { n: string; title: string; text: string };
@@ -40,7 +36,7 @@ export const AGENDA_COPY = withGermanFallback({
     lead: "Il cliente sceglie servizio, professionista e orario dal tuo link. La prenotazione è confermata subito, tu ricevi l'avviso e il pannello tiene agenda, clienti e incassi.",
     cta: "Prova 7 giorni",
     demo: "Apri la demo",
-    watch: "Guarda il video",
+    watch: "Come funziona",
     heroAlt: "Pagina iniziale di Agenda Easy su desktop",
     phoneAlt: "Agenda Easy sul telefono: pagina di prenotazione di Studio Anna",
     videoKicker: "Il video",
@@ -130,7 +126,7 @@ export const AGENDA_COPY = withGermanFallback({
     lead: "The client picks a service, a professional and a time from your link. The booking is confirmed at once, you get the alert, and the panel keeps the diary, the clients and the takings.",
     cta: "Try 7 days free",
     demo: "Open the demo",
-    watch: "Watch the video",
+    watch: "How it works",
     heroAlt: "Agenda Easy home page on desktop",
     phoneAlt: "Agenda Easy on a phone: Studio Anna booking page",
     videoKicker: "The video",
@@ -220,7 +216,7 @@ export const AGENDA_COPY = withGermanFallback({
     lead: "Der Kunde wählt Leistung, Fachkraft und Uhrzeit über Ihren Link. Die Buchung ist sofort bestätigt, Sie erhalten den Hinweis, und das Panel hält Kalender, Kunden und Einnahmen.",
     cta: "7 Tage testen",
     demo: "Demo öffnen",
-    watch: "Video ansehen",
+    watch: "So funktioniert's",
     heroAlt: "Startseite von Agenda Easy auf dem Desktop",
     phoneAlt: "Agenda Easy auf dem Telefon: Buchungsseite von Studio Anna",
     videoKicker: "Das Video",
@@ -310,7 +306,7 @@ export const AGENDA_COPY = withGermanFallback({
     lead: "Le client choisit prestation, professionnel et horaire depuis votre lien. La réservation est confirmée tout de suite, vous recevez l'alerte, et le panneau tient agenda, clients et encaissements.",
     cta: "Essayer 7 jours",
     demo: "Ouvrir la démo",
-    watch: "Voir la vidéo",
+    watch: "Comment ça marche",
     heroAlt: "Page d'accueil d'Agenda Easy sur ordinateur",
     phoneAlt: "Agenda Easy sur téléphone : page de réservation de Studio Anna",
     videoKicker: "La vidéo",

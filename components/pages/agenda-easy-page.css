@@ -178,17 +178,13 @@
   perspective: 1400px;
   transform-style: preserve-3d;
 }
-.ag-stage { position: relative; min-height: 28rem; padding: 0 5.5rem 1.5rem 0; }
-.ag-stage-laptop { transform: rotateY(-8deg) rotateX(4deg); transform-style: preserve-3d; }
-.ag-stage-phone {
-  position: absolute;
-  right: 0;
-  bottom: 0.2rem;
-  width: min(30%, 168px);
-  transform: rotateY(12deg) rotateX(2deg);
-  transform-style: preserve-3d;
+.ag-stage {
+  display: grid;
+  place-items: center;
+  min-height: 28rem;
+  padding: 0.5rem 0 1rem;
 }
-.ag-stage-phone .ag-phone { width: 100%; }
+.ag-stage-laptop { width: min(100%, 640px); transform: rotateY(-8deg) rotateX(4deg); transform-style: preserve-3d; }
 
 /* 3D devices */
 .ag-devices-card { min-height: 100svh; background: var(--ag-ink); color: var(--ag-paper); }
@@ -336,29 +332,16 @@ html:has(main.ag) .h-close { padding-inline: calc(10px + clamp(1.25rem, 3vw, 3.2
   .ag-hero { min-height: 0; }
   .ag-hero-card { grid-template-columns: minmax(0, 1fr); gap: 1.4rem; padding-top: 100px; min-height: 0; }
   .ag-hero-title { font-size: clamp(2.2rem, 10.4vw, 4rem); }
-  /* Flat stack on small screens: 3D rotation plus overflow clip cuts the phone on a diagonal. */
   .ag-stage {
     min-height: 0;
     padding: 0 0 1.25rem;
     perspective: none;
     transform-style: flat;
-    display: grid;
-    justify-items: center;
-    gap: 0.85rem;
   }
-  .ag-stage-laptop,
-  .ag-stage-phone {
+  .ag-stage-laptop {
+    width: 100%;
     transform: none;
     transform-style: flat;
-  }
-  .ag-stage-laptop { width: 100%; }
-  .ag-stage-phone {
-    position: relative;
-    right: auto;
-    bottom: auto;
-    width: min(58%, 196px);
-    margin-top: -2.4rem;
-    z-index: 2;
   }
   .ag-devices-card,
   .ag-steps-card { min-height: 0; }
