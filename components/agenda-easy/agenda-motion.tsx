@@ -48,17 +48,39 @@ export function AgendaMotion({ children }: { children: React.ReactNode }) {
             splits.push(split);
             gsap.fromTo(split.words, { opacity: 0, y: 36 }, {
               opacity: 1, y: 0, duration: 1, stagger: 0.045, ease: "expo.out",
+              immediateRender: false,
               scrollTrigger: { trigger: el, start: "top 88%" },
             });
           });
           q("[data-ag-rise]").forEach((el) => {
-            gsap.fromTo(el, { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 1, ease: "expo.out", scrollTrigger: { trigger: el, start: "top 92%" } });
+            gsap.fromTo(el, { opacity: 0, y: 40 }, {
+              opacity: 1, y: 0, duration: 1, ease: "expo.out", immediateRender: false,
+              scrollTrigger: { trigger: el, start: "top 92%" },
+            });
           });
           q("[data-ag-stagger]").forEach((group) => {
             gsap.fromTo(group.children, { opacity: 0, y: 28 }, {
               opacity: 1, y: 0, duration: 0.85, stagger: 0.07, ease: springEase(UI_SPRING),
+              immediateRender: false,
               scrollTrigger: { trigger: group, start: "top 88%" },
             });
+          });
+
+          const revealIfStuck = () => {
+            q("[data-ag-stagger] > *, [data-ag-rise]").forEach((el) => {
+              const node = el as HTMLElement;
+              const box = node.getBoundingClientRect();
+              const inView = box.top < window.innerHeight && box.bottom > 0;
+              if (inView && Number(getComputedStyle(node).opacity) < 0.05) {
+                gsap.set(node, { opacity: 1, y: 0 });
+              }
+            });
+          };
+          const fallback = window.setTimeout(revealIfStuck, 1800);
+          window.addEventListener("scroll", revealIfStuck, { passive: true });
+          cleanups.push(() => {
+            window.clearTimeout(fallback);
+            window.removeEventListener("scroll", revealIfStuck);
           });
 
           const wide = window.matchMedia("(min-width: 810px)").matches;

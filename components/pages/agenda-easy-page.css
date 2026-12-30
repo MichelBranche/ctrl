@@ -281,6 +281,9 @@
 .ag-feat-shots { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr); gap: 0.8rem; align-items: end; min-width: 0; }
 .ag-feat-shots .ag-phone { width: 100%; max-width: 180px; justify-self: end; }
 .ag-feat .ag-laptop-screen img { max-height: 26rem; object-fit: contain; object-position: top center; background: #f3f3f1; }
+@media (scripting: none) {
+  .ag-feat, .ag-feat-shots, .ag-word { opacity: 1; transform: none; }
+}
 
 /* Plans */
 .ag-plans-card { background: var(--ag-paper-2); }

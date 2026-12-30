@@ -36,24 +36,24 @@ function OfficialLink({ className, href, children }: { className: string; href: 
   );
 }
 
-function Shot({ src, alt, w, h, sizes, priority }: { src: string; alt: string; w: number; h: number; sizes: string; priority?: boolean }) {
-  return <Image src={src} alt={alt} width={w} height={h} sizes={sizes} quality={95} priority={priority} />;
+function Shot({ src, alt, w, h, sizes, priority, eager }: { src: string; alt: string; w: number; h: number; sizes: string; priority?: boolean; eager?: boolean }) {
+  return <Image src={src} alt={alt} width={w} height={h} sizes={sizes} quality={95} priority={priority} loading={priority || eager ? "eager" : undefined} />;
 }
 
-function Phone({ src, alt, w, h, priority }: { src: string; alt: string; w: number; h: number; priority?: boolean }) {
+function Phone({ src, alt, w, h, priority, eager }: { src: string; alt: string; w: number; h: number; priority?: boolean; eager?: boolean }) {
   return (
     <div className="ag-phone">
       <i className="ag-phone-notch" aria-hidden="true" />
-      <Shot src={src} alt={alt} w={w} h={h} sizes="(max-width: 809px) 58vw, 220px" priority={priority} />
+      <Shot src={src} alt={alt} w={w} h={h} sizes="(max-width: 809px) 58vw, 220px" priority={priority} eager={eager} />
     </div>
   );
 }
 
-function Laptop({ src, alt, w, h, priority }: { src: string; alt: string; w: number; h: number; priority?: boolean }) {
+function Laptop({ src, alt, w, h, priority, eager }: { src: string; alt: string; w: number; h: number; priority?: boolean; eager?: boolean }) {
   return (
     <div className="ag-laptop">
       <div className="ag-laptop-screen">
-        <Shot src={src} alt={alt} w={w} h={h} sizes="(max-width: 809px) 92vw, 52vw" priority={priority} />
+        <Shot src={src} alt={alt} w={w} h={h} sizes="(max-width: 809px) 92vw, 52vw" priority={priority} eager={eager} />
       </div>
       <i className="ag-laptop-base" aria-hidden="true" />
     </div>
@@ -211,8 +211,8 @@ function FeatRow({
         <p>{text}</p>
       </div>
       <div className="ag-feat-shots" data-ag-tilt>
-        <Laptop src={shot.src} alt={alt} w={shot.w} h={shot.h} />
-        {phone ? <Phone src={extra.src} alt={extraAlt} w={extra.w} h={extra.h} /> : <Laptop src={extra.src} alt={extraAlt} w={extra.w} h={extra.h} />}
+        <Laptop src={shot.src} alt={alt} w={shot.w} h={shot.h} eager />
+        {phone ? <Phone src={extra.src} alt={extraAlt} w={extra.w} h={extra.h} eager /> : <Laptop src={extra.src} alt={extraAlt} w={extra.w} h={extra.h} eager />}
       </div>
     </li>
   );
