@@ -48,17 +48,39 @@ export function AgendaMotion({ children }: { children: React.ReactNode }) {
             splits.push(split);
             gsap.fromTo(split.words, { opacity: 0, y: 36 }, {
               opacity: 1, y: 0, duration: 1, stagger: 0.045, ease: "expo.out",
+              immediateRender: false,
               scrollTrigger: { trigger: el, start: "top 88%" },
             });
           });
           q("[data-ag-rise]").forEach((el) => {
-            gsap.fromTo(el, { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 1, ease: "expo.out", scrollTrigger: { trigger: el, start: "top 92%" } });
+            gsap.fromTo(el, { opacity: 0, y: 40 }, {
+              opacity: 1, y: 0, duration: 1, ease: "expo.out", immediateRender: false,
+              scrollTrigger: { trigger: el, start: "top 92%" },
+            });
           });
           q("[data-ag-stagger]").forEach((group) => {
             gsap.fromTo(group.children, { opacity: 0, y: 28 }, {
               opacity: 1, y: 0, duration: 0.85, stagger: 0.07, ease: springEase(UI_SPRING),
+              immediateRender: false,
               scrollTrigger: { trigger: group, start: "top 88%" },
             });
+          });
+
+          const revealIfStuck = () => {
+            q("[data-ag-stagger] > *, [data-ag-rise]").forEach((el) => {
+              const node = el as HTMLElement;
+              const box = node.getBoundingClientRect();
+              const inView = box.top < window.innerHeight && box.bottom > 0;
+              if (inView && Number(getComputedStyle(node).opacity) < 0.05) {
+                gsap.set(node, { opacity: 1, y: 0 });
+              }
+            });
+          };
+          const fallback = window.setTimeout(revealIfStuck, 1800);
+          window.addEventListener("scroll", revealIfStuck, { passive: true });
+          cleanups.push(() => {
+            window.clearTimeout(fallback);
+            window.removeEventListener("scroll", revealIfStuck);
           });
 
           const wide = window.matchMedia("(min-width: 810px)").matches;
@@ -92,39 +114,6 @@ export function AgendaMotion({ children }: { children: React.ReactNode }) {
                 node.removeEventListener("pointermove", onMove);
                 node.removeEventListener("pointerleave", onLeave);
               });
-            });
-          }
-
-          const devices = q("[data-ag-devices]")[0] as HTMLElement | undefined;
-          if (devices) {
-            const laptop = devices.querySelector("[data-ag-laptop]");
-            const phoneA = devices.querySelector("[data-ag-phone-a]");
-            const phoneB = devices.querySelector("[data-ag-phone-b]");
-            const tl = gsap.timeline({
-              scrollTrigger: { trigger: devices, start: "top top", end: "+=160%", pin: true, scrub: 0.7, anticipatePin: 1 },
-            });
-            if (laptop) tl.fromTo(laptop, { rotateY: -16, rotateX: 8, z: -40 }, { rotateY: 8, rotateX: 2, z: 0, ease: "none" }, 0);
-            if (phoneA) tl.fromTo(phoneA, { y: 40, rotateY: 18, rotateZ: -6 }, { y: -24, rotateY: -8, rotateZ: 2, ease: "none" }, 0);
-            if (phoneB) tl.fromTo(phoneB, { y: 70, rotateY: -20, rotateZ: 8 }, { y: -10, rotateY: 10, rotateZ: -2, ease: "none" }, 0);
-          }
-
-          const steps = q("[data-ag-steps]")[0] as HTMLElement | undefined;
-          if (steps) {
-            const items = gsap.utils.toArray<HTMLElement>(steps.querySelectorAll("[data-ag-step]"));
-            const shots = gsap.utils.toArray<HTMLElement>(steps.querySelectorAll("[data-ag-step-shot]"));
-            gsap.set(items, { opacity: 0.28 });
-            gsap.set(items[0], { opacity: 1 });
-            gsap.set(shots, { opacity: 0, y: 24 });
-            gsap.set(shots[0], { opacity: 1, y: 0 });
-            const tl = gsap.timeline({
-              scrollTrigger: { trigger: steps, start: "top top", end: "+=240%", pin: true, scrub: 0.65, anticipatePin: 1 },
-            });
-            items.forEach((item, i) => {
-              if (i === 0) return;
-              tl.to(items[i - 1], { opacity: 0.28, duration: 0.35 }, i)
-                .to(item, { opacity: 1, duration: 0.35 }, i)
-                .to(shots[i - 1], { opacity: 0, y: -18, duration: 0.35 }, i)
-                .to(shots[i], { opacity: 1, y: 0, duration: 0.35 }, i);
             });
           }
 
