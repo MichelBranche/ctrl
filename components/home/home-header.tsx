@@ -53,9 +53,9 @@ function measureShift(row: HTMLElement) {
  * other (hover, click or keyboard; Esc closes). Used on every public page: inner pages render it through
  * SiteHeader with `solid`, so the dark pill shows from the top and stays readable on light and dark heroes.
  */
-export function HomeHeader({ menus: given, solid = false }: { menus?: NavMenu[]; solid?: boolean }) {
+export function HomeHeader({ menus: given, menusByLang, solid = false }: { menus?: NavMenu[]; menusByLang?: Record<string, NavMenu[]>; solid?: boolean }) {
   const { lang, t } = useLocale();
-  const menus = given ?? siteMenus(lang);
+  const menus = given ?? menusByLang?.[lang] ?? siteMenus(lang);
   const [scrolledPill, setPill] = useState(false);
   const pill = solid || scrolledPill;
   const [open, setOpen] = useState(false);

@@ -245,6 +245,12 @@ export type Project = {
   author?: ProjectAuthor;
   /** Internal case study. Listed even when there is no public live URL yet. */
   caseStudy?: boolean;
+  /** Shown in the Projects navbar when true. Residence Le Vele stays off that list. */
+  featured?: boolean;
+  /** Lower numbers appear first among featured navbar projects. */
+  featuredOrder?: number;
+  /** Optional ISO date (YYYY-MM or YYYY-MM-DD) used with `year` to rank recent work. */
+  date?: string;
 };
 
 /**
@@ -342,6 +348,9 @@ export const projects: Project[] = withGermanContentFallback<Project[]>([
     place: { it: "Milano", en: "Milan", de: "Mailand", fr: "Milan" },
     image: "/images/projects/works/valli-associati.webp",
     url: "https://demo-valli-associati.vercel.app/", year: "2026",
+    date: "2026-11",
+    featured: true,
+    featuredOrder: 2,
     tech: ["Next.js", "GSAP", "Lenis", "Tailwind"],
     description: {
       it: "Demo per uno studio legale indipendente a Milano: tipografia editoriale, palette travertino, manifesto che si accende allo scroll, aree di attività e richiesta di contatto riservata.",
@@ -361,6 +370,9 @@ export const projects: Project[] = withGermanContentFallback<Project[]>([
     url: "https://studio-soglia-mu.vercel.app/",
     localizedUrl: { en: "https://studio-soglia-mu.vercel.app/en" },
     year: "2026",
+    date: "2026-12",
+    featured: true,
+    featuredOrder: 3,
     tech: ["Next.js", "GSAP", "Lenis"],
     description: {
       it: "Demo per un’agenzia immobiliare di pregio. Una hero cinematografica introduce una collezione di dieci residenze, con filtri, schede fotografiche, planimetrie interattive e un percorso guidato per chi compra, affitta o vende.",
@@ -381,6 +393,9 @@ export const projects: Project[] = withGermanContentFallback<Project[]>([
     image: "/images/projects/works/hmz-edile.webp",
     url: "https://www.hmzedile.it/",
     year: "2027",
+    date: "2027-01",
+    featured: true,
+    featuredOrder: 1,
     tech: ["Next.js"],
     description: {
       it: "Sito per HMZ S.r.l.s., impresa edile a Milano e provincia. La home presenta i servizi, dal cartongesso alle finiture, le fotografie dei cantieri, il metodo in tre passaggi e una richiesta di preventivo. Il sito si legge anche in inglese.",
@@ -417,6 +432,8 @@ export const projects: Project[] = withGermanContentFallback<Project[]>([
     place: { it: "Torino", en: "Turin" },
     image: "/images/projects/works/sbrano.webp",
     url: "https://demo-sbrano.vercel.app/", year: "2026",
+    featured: true,
+    featuredOrder: 4,
     tech: ["Next.js", "TypeScript", "GSAP", "Lenis"],
     description: {
       it: "Brand e sito per uno smash burger di strada a Vanchiglia: burger builder interattivo, drop in edizione speciale e mappa illustrata.",
@@ -646,6 +663,126 @@ export function websitesInOrder() {
 
 export function projectsIn(category: string) {
   return projects.filter((project) => project.category === category);
+}
+
+/** Unlocalized detail path for a catalogued project. */
+export function projectPath(project: Pick<Project, "slug" | "category">) {
+  return `/projects/${project.category}/${project.slug}`;
+}
+
+/** Agenda Easy lives on its own project page and is not in the `projects` array. */
+export const AGENDA_EASY_WORK = {
+  slug: "agenda-easy",
+  category: "webapps",
+  title: { it: "Agenda Easy", en: "Agenda Easy", de: "Agenda Easy", fr: "Agenda Easy" },
+  image: "/images/projects/agenda-easy/hero.webp",
+  year: "2026",
+  date: "2026-12-20",
+  featured: true,
+  featuredOrder: 5,
+  href: "/projects/webapps/agenda-easy",
+} as const;
+
+export type FolderWork = {
+  slug: string;
+  title: L;
+  image: string | null;
+  href: string;
+  year?: string;
+  date?: string;
+  featured?: boolean;
+  featuredOrder?: number;
+  category: string;
+};
+
+/** Works shown inside a category folder, each with an internal detail URL. */
+export function folderWorks(category: string): FolderWork[] {
+  if (category === "webapps") {
+    return [{
+      slug: AGENDA_EASY_WORK.slug,
+      title: AGENDA_EASY_WORK.title,
+      image: AGENDA_EASY_WORK.image,
+      href: AGENDA_EASY_WORK.href,
+      year: AGENDA_EASY_WORK.year,
+      date: AGENDA_EASY_WORK.date,
+      featured: AGENDA_EASY_WORK.featured,
+      featuredOrder: AGENDA_EASY_WORK.featuredOrder,
+      category: AGENDA_EASY_WORK.category,
+    }];
+  }
+  const list = category === "websites" ? websitesInOrder() : projectsIn(category);
+  return list.map((project) => ({
+    slug: project.slug,
+    title: project.title,
+    image: project.image,
+    href: projectPath(project),
+    year: project.year,
+    date: project.date,
+    featured: project.featured,
+    featuredOrder: project.featuredOrder,
+    category: project.category,
+  }));
+}
+
+/** Stamp used to rank recent work: explicit date, otherwise the year. */
+export function workRecency(work: { date?: string; year?: string }) {
+  if (work.date) return work.date;
+  if (work.year && /^\d{4}$/.test(work.year)) return `${work.year}-01`;
+  return "0000-00";
+}
+
+export const NAV_WORK_LIMIT = 5;
+export const NAV_RECENT_COUNT = 2;
+const NAVBAR_EXCLUDED = new Set(["residence-le-vele"]);
+
+export type FeaturedOverride = { slug: string; featured: boolean; featuredOrder: number | null };
+
+/** Catalogue that can appear in the Projects navbar or the featured admin list. */
+export function navCatalog(): FolderWork[] {
+  return [
+    ...folderWorks("websites"),
+    ...folderWorks("webapps"),
+    ...projectCategories
+      .filter((category) => category.slug !== "websites" && category.slug !== "webapps")
+      .flatMap((category) => folderWorks(category.slug)),
+  ];
+}
+
+function applyFeatured(work: FolderWork, overrides: FeaturedOverride[] | undefined): FolderWork {
+  const row = overrides?.find((item) => item.slug === work.slug);
+  if (!row) return work;
+  return { ...work, featured: row.featured, featuredOrder: row.featuredOrder ?? work.featuredOrder };
+}
+
+/**
+ * Navbar Projects: the two most recent works, then featured works, without duplicates.
+ * Residence Le Vele stays out of this list. Caps at five entries before "All projects".
+ */
+export function pickNavWorks(overrides?: FeaturedOverride[]): FolderWork[] {
+  const catalog = navCatalog()
+    .filter((work) => !NAVBAR_EXCLUDED.has(work.slug))
+    .map((work) => applyFeatured(work, overrides));
+  const recent = [...catalog].sort((a, b) => workRecency(b).localeCompare(workRecency(a)) || a.slug.localeCompare(b.slug)).slice(0, NAV_RECENT_COUNT);
+  const featured = catalog
+    .filter((work) => work.featured)
+    .sort((a, b) => (a.featuredOrder ?? 99) - (b.featuredOrder ?? 99) || workRecency(b).localeCompare(workRecency(a)));
+  const picked: FolderWork[] = [];
+  const seen = new Set<string>();
+  for (const work of [...recent, ...featured]) {
+    if (seen.has(work.slug)) continue;
+    seen.add(work.slug);
+    picked.push(work);
+    if (picked.length >= NAV_WORK_LIMIT) break;
+  }
+  if (picked.length < 4) {
+    for (const work of [...catalog].sort((a, b) => workRecency(b).localeCompare(workRecency(a)))) {
+      if (seen.has(work.slug)) continue;
+      seen.add(work.slug);
+      picked.push(work);
+      if (picked.length >= 4) break;
+    }
+  }
+  return picked;
 }
 
 export type HomeFeatured = {

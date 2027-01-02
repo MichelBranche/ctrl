@@ -515,3 +515,21 @@ export function ensureSiteTeamSchema(): Promise<void> {
   }).catch((error) => { siteTeamReady = null; throw error; });
   return siteTeamReady;
 }
+
+let siteProjectReady: Promise<void> | null = null;
+
+/**
+ * Featured flags for the Projects navbar (db/025_site_project_featured.sql).
+ * Rollback: DROP TABLE site_project_featured.
+ */
+export function ensureSiteProjectSchema(): Promise<void> {
+  siteProjectReady ??= retryBusy(async () => {
+    await db().execute(`CREATE TABLE IF NOT EXISTS site_project_featured (
+      slug TEXT PRIMARY KEY,
+      featured INTEGER NOT NULL DEFAULT 0,
+      featured_order INTEGER,
+      updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+    )`);
+  }).catch((error) => { siteProjectReady = null; throw error; });
+  return siteProjectReady;
+}
