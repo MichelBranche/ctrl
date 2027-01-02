@@ -21,7 +21,7 @@ const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matc
 
 export function ProjectsBrowser({ items, copy }: { items: CategoryCard[]; copy: BrowserCopy }) {
   const [filter, setFilter] = useState<string>("all");
-  const [view, setView] = useState<View>("grid");
+  const [view, setView] = useState<View>("list");
   const filters = useRef<HTMLUListElement>(null);
   const box = useRef<HTMLSpanElement>(null);
   const grid = useRef<HTMLUListElement>(null);
@@ -85,7 +85,7 @@ export function ProjectsBrowser({ items, copy }: { items: CategoryCard[]; copy: 
   };
 
   return (
-    <section className="p-browse" id="progetti" aria-label={copy.all}>
+    <section className="p-browse" aria-label={copy.all}>
       <div className="p-bar" data-p-fade-scroll>
         <div className="p-filters-scroll">
           <span className="p-filter-box" ref={box} aria-hidden="true" />

@@ -36,6 +36,7 @@ export default async function ContenutiPage() {
         </div>
         <nav className="rb-segs sc-tabs" aria-label={copy.title}>
           <Link href="/admin/sito/contenuti" aria-current="page">{copy.tabTeam}</Link>
+          <Link href="/admin/sito/contenuti/progetti">{copy.tabProjects}</Link>
         </nav>
       </header>
       <TeamEditor members={members} dbOk={dbOk} />

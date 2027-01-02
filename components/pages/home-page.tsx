@@ -9,7 +9,7 @@ import { HomePlates } from "@/components/home/home-plates";
 import { HomeTestimonials } from "@/components/home/home-testimonials";
 import { SiteFooter } from "@/components/site-footer";
 import { services } from "@/lib/content";
-import { siteMenus } from "@/lib/nav-menus";
+import { getSiteMenus } from "@/lib/site-menus";
 import { showTestimonials } from "@/lib/testimonials";
 import { presentReviews } from "@/lib/google-reviews-core";
 import { getGoogleReviews } from "@/lib/google-reviews";
@@ -47,7 +47,7 @@ export async function HomePage({ lang }: { lang: Locale }) {
 
   return (
     <>
-      <HomeHeader menus={siteMenus(lang)} />
+      <HomeHeader menus={await getSiteMenus(lang)} />
       <HomeMotionV2>
         <main className="hv">
           {/* 1. HERO */}

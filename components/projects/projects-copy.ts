@@ -13,6 +13,11 @@ export type ProjectsCopy = {
   gridView: string;
   listView: string;
   open: string;
+  folderOpen: string;
+  folderClose: string;
+  folderPrev: string;
+  folderNext: string;
+  folderCategory: string;
   ctaKicker: string;
   ctaTitle: string;
   ctaText: string;
@@ -61,6 +66,11 @@ export const projectsCopy = withGermanFallback<ProjectsCopy>({
     gridView: "Vista griglia",
     listView: "Vista lista",
     open: "Apri la categoria",
+    folderOpen: "Apri la cartella",
+    folderClose: "Chiudi la cartella",
+    folderPrev: "Progetto precedente",
+    folderNext: "Progetto successivo",
+    folderCategory: "Vedi la categoria",
     ctaKicker: "Hai un progetto in mente?",
     ctaTitle: "Parliamone.",
     ctaText: "Raccontaci la tua idea, siamo qui per trasformarla in realtà.",
@@ -124,6 +134,11 @@ export const projectsCopy = withGermanFallback<ProjectsCopy>({
     gridView: "Grid view",
     listView: "List view",
     open: "Open the category",
+    folderOpen: "Open the folder",
+    folderClose: "Close the folder",
+    folderPrev: "Previous project",
+    folderNext: "Next project",
+    folderCategory: "View the category",
     ctaKicker: "Have a project in mind?",
     ctaTitle: "Let's talk.",
     ctaText: "Tell us your idea, we are here to make it real.",
@@ -179,6 +194,7 @@ export const projectsCopy = withGermanFallback<ProjectsCopy>({
     metaDescription: "Sites web, applications, logiciels, marques et vidéos réalisés par CTRL® à Aoste, ainsi que des services de sécurité web.",
     tag: "Projets", title: "Projets.", lead: ["Sites, applications et logiciels créés à Aoste.", "Les réalisations du studio CTRL®."],
     all: "Tous les projets", filterLabel: "Filtrer par catégorie", filterAll: "Tout", viewLabel: "Affichage", gridView: "Vue en grille", listView: "Vue en liste", open: "Ouvrir la catégorie",
+    folderOpen: "Ouvrir le dossier", folderClose: "Fermer le dossier", folderPrev: "Projet précédent", folderNext: "Projet suivant", folderCategory: "Voir la catégorie",
     ctaKicker: "Vous avez un projet en tête ?", ctaTitle: "Parlons-en.", ctaText: "Parlez-nous de votre idée, nous sommes là pour la concrétiser.", ctaButton: "Nous contacter",
     back: "Tous les projets", worksLabel: "Réalisations", updatingKicker: "Mise à jour en cours", emptyTitle: "Contenu en cours de mise à jour", emptyText: "Nous sélectionnons les projets à présenter dans cette catégorie. Revenez bientôt ou parlez-nous de votre projet.", emptyCta: "Parlez-nous de votre projet", client: "Client", visit: "Voir le projet", newTab: "(s’ouvre dans un nouvel onglet)", others: "Autres catégories", count: (n) => (n === 1 ? "1 projet" : `${n} projets`), categoryMeta: (label) => `${label} | Projets`,
     categorySeo: {
@@ -192,5 +208,15 @@ export const projectsCopy = withGermanFallback<ProjectsCopy>({
       filterLabel: "Filtrer les sites par secteur", madeBy: "Réalisé par", portfolioTab: "(portfolio de l’auteur, s’ouvre dans un nouvel onglet)", open: "Ouvrir la page du projet", back: "Sites web",
       facts: { category: "Catégorie", place: "Contexte", year: "Année", author: "Réalisation", tech: "Technologies" }, live: "Visiter le site", prev: "Précédent", next: "Suivant", galleryLabel: "Captures du site", shotDesktop: "Ordinateur", shotMobile: "Mobile",
     },
+  },
+  de: {
+    folderOpen: "Ordner öffnen",
+    folderClose: "Ordner schließen",
+    folderPrev: "Vorheriges Projekt",
+    folderNext: "Nächstes Projekt",
+    folderCategory: "Kategorie ansehen",
+    filterLabel: "Nach Kategorie filtern",
+    filterAll: "Alle",
+    count: (n) => (n === 1 ? "1 Projekt" : `${n} Projekte`),
   },
 });
