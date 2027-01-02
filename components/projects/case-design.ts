@@ -506,6 +506,34 @@ export const caseDesign: Record<string, CaseDesign> = {
     nav: "Come funziona · Per chi è · Prezzo",
     location: t("Aosta, Italia", "Aosta, Italy", "Aosta, Italien", "Aoste, Italie"),
   },
+  "hmz-edile": {
+    client: "HMZ S.r.l.s.",
+    fonts: ["Satoshi", "Inter"],
+    palette: ["#F3F0EA", "#FAF8F3", "#171717", "#FFD000", "#ECE7DE"],
+    subtitle: t("Edilizia / Sito per un’impresa", "Construction / Company website", "Bauwesen / Unternehmenswebsite", "Bâtiment / Site d’entreprise"),
+    headline: t(
+      "Un sito per HMZ, impresa edile a Milano e provincia.",
+      "A website for HMZ, a construction company in Milan and its province.",
+      "Eine Website für HMZ, ein Bauunternehmen in Mailand und der Provinz.",
+      "Un site pour HMZ, entreprise du bâtiment à Milan et dans sa province.",
+    ),
+    support: t(
+      "Servizi, fotografie dei cantieri, metodo di lavoro e richiesta di preventivo, in italiano e in inglese.",
+      "Services, site photographs, the working method and a quote request, in Italian and English.",
+      "Leistungen, Baustellenfotos, Arbeitsmethode und Angebotsanfrage, auf Italienisch und Englisch.",
+      "Services, photos de chantier, méthode de travail et demande de devis, en italien et en anglais.",
+    ),
+    services: web,
+    note: t(
+      "Carta chiara, titoli in Satoshi e un giallo per la richiesta di preventivo.",
+      "Light paper, Satoshi titles, and a yellow for the quote request.",
+      "Helles Papier, Titel in Satoshi und ein Gelb für die Angebotsanfrage.",
+      "Papier clair, titres en Satoshi et un jaune pour la demande de devis.",
+    ),
+    ui: t("Pannello «Richiedi un preventivo».", "“Richiedi un preventivo” panel.", "Panel «Richiedi un preventivo».", "Panneau « Richiedi un preventivo »."),
+    nav: "Home · Servizi · Lavori · Metodo",
+    location: t("Milano e provincia, Italia", "Milan and province, Italy", "Mailand und Provinz, Italien", "Milan et province, Italie"),
+  },
 };
 
 export function caseText(slug: string, lang: Locale) {
